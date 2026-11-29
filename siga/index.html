@@ -139,6 +139,33 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+<style id="dashboard-transactions-disclosure-style">
+.dashboard-transactions{padding:0;overflow:hidden}
+.dashboard-transactions>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:12px 18px;cursor:pointer;user-select:none}
+.dashboard-transactions>summary::-webkit-details-marker{display:none}
+.dashboard-transactions>summary::marker{content:""}
+.dashboard-transactions>summary:focus-visible{outline:3px solid var(--nav2);outline-offset:-3px;border-radius:10px}
+.dashboard-transactions>summary:hover .dashboard-transactions-action{background:var(--nav)}
+.dashboard-transactions-title{font-size:17px;font-weight:700;line-height:1.35}
+.dashboard-transactions-action{display:inline-flex;align-items:center;gap:10px;border-radius:8px;background:var(--nav2);color:#fff;padding:10px 13px;font-size:13px;font-weight:700;white-space:nowrap;transition:background .15s ease}
+.dashboard-transactions-open-label{display:none}
+.dashboard-transactions[open] .dashboard-transactions-closed-label{display:none}
+.dashboard-transactions[open] .dashboard-transactions-open-label{display:inline}
+.dashboard-transactions-chevron{font-size:16px;line-height:1;transition:transform .2s}
+.dashboard-transactions[open] .dashboard-transactions-chevron{transform:rotate(180deg)}
+.dashboard-transactions-content{padding:0 18px 16px}
+.dashboard-transactions-content .tablewrap{overflow:auto;-webkit-overflow-scrolling:touch}
+.dashboard-transactions-content table{min-width:660px}
+@media(max-width:560px){
+  .dashboard-transactions>summary{padding:12px;gap:8px}
+  .dashboard-transactions-title{font-size:15px}
+  .dashboard-transactions-action{padding:9px;font-size:12px;gap:6px}
+  .dashboard-transactions-content{padding:0 12px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dashboard-transactions-action,.dashboard-transactions-chevron{transition:none}
+}
+</style>
 </head>
 <body>
 
@@ -184,11 +211,20 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;
 <div class="notice">3 patrimônios próximos da revisão / 3件の資産が点検時期 <span class="badge">Patrimônio / 資産</span></div>
 <div class="notice">Backup do sistema / システムのバックアップ <span class="badge">Admin / 管理</span></div>
 </div></div>
-<div class="panel" style="margin-top:17px"><h2>Últimas movimentações / 最近の取引</h2>
-<table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr>
+<details id="dashboardTransactions" class="panel dashboard-transactions" style="margin-top:17px">
+<summary aria-controls="dashboardTransactionsContent">
+  <span class="dashboard-transactions-title" role="heading" aria-level="2">Últimas movimentações / 最近の取引</span>
+  <span class="dashboard-transactions-action">
+    <span class="dashboard-transactions-closed-label">Visualizar lançamentos / 取引を表示</span>
+    <span class="dashboard-transactions-open-label">Ocultar lançamentos / 取引を閉じる</span>
+    <span class="dashboard-transactions-chevron" aria-hidden="true">⌄</span>
+  </span>
+</summary>
+<div class="dashboard-transactions-content" id="dashboardTransactionsContent"><div class="tablewrap"><table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr>
 <tr><td>14/10/2026</td><td>Contribuição / 献金</td><td>Entradas / 入金</td><td class="ok">Entrada / 入金</td><td class="ok">¥ 50.000</td></tr>
 <tr><td>13/10/2026</td><td>Energia elétrica / 電気料金</td><td>Despesas / 支出</td><td class="bad">Saída / 出金</td><td class="bad">¥ 18.500</td></tr>
-<tr><td>12/10/2026</td><td>Material administrativo / 事務用品</td><td>Despesas / 支出</td><td class="bad">Saída / 出金</td><td class="bad">¥ 7.800</td></tr></table></div>
+<tr><td>12/10/2026</td><td>Material administrativo / 事務用品</td><td>Despesas / 支出</td><td class="bad">Saída / 出金</td><td class="bad">¥ 7.800</td></tr></table></div></div>
+</details>
 </div>
 <div id="members" class="module hidden">
 <div class="title"><div><h1>👥 Membros / メンバー</h1><p>Cadastro, situação, cargo e histórico dos membros</p></div><button class="primary" onclick="openMemberForm()">＋ Novo membro</button></div>
