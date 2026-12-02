@@ -76,7 +76,7 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <div class="help" style="margin-top:8px">Saldo positivo: valor não utilizado a devolver à administração. Saldo negativo: valor adicional a reembolsar ao solicitante.</div>
 </div>
 <div class="panel"><h2>3. Conferência e aprovação / 確認・承認欄</h2><div class="grid">
-<div class="field"><label>Solicitante / 申請者</label><input id="applicantSign"></div>
+<div class="field"><label>Solicitante / 申請者</label><input id="applicantSign" readonly placeholder="Preenchido automaticamente / 自動入力"></div>
 <div class="field"><label>Conferência / 経理確認</label><input id="checkedBy"></div>
 <div class="field full"><label>Responsável / 承認者</label><input id="approvedBy"></div>
 </div>
@@ -220,6 +220,7 @@ function renderSummary(){
 }
 function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderSaved()}if(id==="receipts")renderReceipts()}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("name").addEventListener("change",()=>{$("applicantSign").value=$("name").value});
 $("addRow").addEventListener("click",addExpense);
 $("advance").addEventListener("input",updateTotals);
 $("advance").addEventListener("change",()=>{
