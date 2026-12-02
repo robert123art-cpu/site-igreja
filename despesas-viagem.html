@@ -193,7 +193,7 @@ function renderReceipts(){
  if(!expenses.length)box.textContent="Adicione uma despesa para anexar recibos.";
 }
 function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k==="returnDate"||k==="issued"?dateKanji($(k).value):$(k).value);return {id:currentId||Date.now().toString(),updated:new Date().toISOString(),data,expenses:expenses.map(e=>({...e,date:dateKanji(e.date)}))}}
-function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];renderRows();updateTotals()}
+function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];renderRows();updateTotals()}
 function saveLocal(){
  const r=collect();
  const next=[...reports];
@@ -220,7 +220,9 @@ function renderSummary(){
 }
 function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderSaved()}if(id==="receipts")renderReceipts()}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-$("name").addEventListener("change",()=>{$("applicantSign").value=$("name").value});
+function syncApplicant(){ $("applicantSign").value=$("name").value; }
+$("name").addEventListener("change",syncApplicant);
+$("name").addEventListener("input",syncApplicant);
 $("addRow").addEventListener("click",addExpense);
 $("advance").addEventListener("input",updateTotals);
 $("advance").addEventListener("change",()=>{
@@ -248,5 +250,5 @@ $("export").addEventListener("click",()=>{
 $("import").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x))throw 0;localStorage.setItem("travelExpenseReports",JSON.stringify(x));reports=x;renderSaved();alert("Pasta de relatórios importada.")}catch(e){alert("Não foi possível importar.")}ev.target.value=""};
 try{reports=JSON.parse(localStorage.getItem("travelExpenseReports")||"[]")}catch(e){reports=[]}
 ["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
-$("advance").value="0";expenses=[blankExpense()];renderRows();renderSaved();
+$("advance").value="0";syncApplicant();expenses=[blankExpense()];renderRows();renderSaved();
 </script></body></html>
