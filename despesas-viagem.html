@@ -127,7 +127,7 @@ function dateISO(v){
  m=normalized.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
  return m?`${m[1]}-${m[2]}-${m[3]}`:"";
 }
-function blankExpense(){return {date:todayKanji,category:categories[0],description:"",payment:payments[0],amount:"",receipt:null,receiptName:""}}
+function blankExpense(){return {date:todayKanji,category:"",description:"",payment:"",amount:"",receipt:null,receiptName:""}}
 function updateTotals(){
  const out=expenses.reduce((a,e)=>a+parseMoney(e.amount),0);
  const incoming=parseMoney($("advance").value);
@@ -146,9 +146,9 @@ function renderRows(){
  expenses.forEach((e,i)=>{
   const tr=document.createElement("tr");
   tr.innerHTML=`<td data-label="Data / 日付"><input type="date" lang="ja-JP" value="${esc(dateISO(e.date||todayKanji))}" data-i="${i}" data-k="date"></td>
-  <td data-label="Categoria / 費目"><select data-i="${i}" data-k="category">${categories.map(x=>`<option ${x===e.category?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Categoria / 費目"><select data-i="${i}" data-k="category"><option value="">Selecione / 選択してください</option>${categories.map(x=>`<option value="${esc(x)}" ${x===e.category?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
   <td data-label="Descrição / 内容"><select data-i="${i}" data-k="description"><option value="">Selecione / 選択</option>${["Visita Congregações / 教会訪問","Reunião Ministerial / 教役者会議","Assembleia / 総会・大会","Atendimento Espiritual / 霊的訪問","Ida e Volta / 往復交通費","Pedágio ETC / 高速料金","Abastecimento / 車両給油","Hotel / 宿泊代","Refeição / 出張食事代","Outros / その他"].map(x=>`<option ${x===e.description?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
-  <td data-label="Pagamento / 支払"><select data-i="${i}" data-k="payment">${payments.map(x=>`<option ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Pagamento / 支払"><select data-i="${i}" data-k="payment"><option value="">Selecione / 選択してください</option>${payments.map(x=>`<option value="${esc(x)}" ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
   <td data-label="Valor / 金額"><input class="amount" type="text" inputmode="numeric" placeholder="¥ 0" value="${e.amount?yen(parseMoney(e.amount)):""}" data-i="${i}" data-k="amount"></td>
   <td data-label="Recibo / 領収書"><button type="button" class="btn outline" data-goto-receipt="${i}">${e.receipt?"Ver anexo ✓":"Anexar recibo"}</button></td>
   <td data-label="Excluir"><button type="button" class="btn danger" data-del="${i}">Excluir ×</button></td>`;
