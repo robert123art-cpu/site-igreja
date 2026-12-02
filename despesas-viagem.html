@@ -177,6 +177,22 @@ function renderInkan(){
  $("inkanPreview").textContent=label||"印";
  $("inkanPreview").title=label?("Inkan digital: "+label):"Inkan digital";
 }
+function travelerKey(name){return String(name||"").trim().toLocaleLowerCase("pt-BR")}
+function loadTravelerInkan(){
+ const key=travelerKey($("name").value);
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem("travelTravelerInkans")||"{}")}catch(e){saved={}}
+ inkanName=key?(saved[key]||""):"";
+ $("inkanName").value=inkanName;renderInkan();
+}
+function storeTravelerInkan(){
+ const key=travelerKey($("name").value);
+ if(!key)return;
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem("travelTravelerInkans")||"{}")}catch(e){saved={}}
+ saved[key]=inkanName.trim();
+ try{localStorage.setItem("travelTravelerInkans",JSON.stringify(saved))}catch(e){}
+}
 function clearSignaturePad(){
  const canvas=$("signaturePad");if(!canvas)return;
  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -198,7 +214,7 @@ function setupSignaturePad(){
  const stop=()=>{if(drawing){drawing=false;signatureData=canvas.toDataURL("image/png")}};
  canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
  $("clearSignature").addEventListener("click",clearSignaturePad);
- $("inkanName").addEventListener("input",()=>{inkanName=$("inkanName").value;renderInkan()});
+ $("inkanName").addEventListener("input",()=>{inkanName=$("inkanName").value;renderInkan();storeTravelerInkan()});
 }
 function compressImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1100/img.width,1100/img.height,1);c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.62))};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Imagem inválida"))};img.src=url})}
 function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
@@ -225,7 +241,7 @@ function renderReceipts(){
  if(!expenses.length)box.textContent="Adicione uma despesa para anexar recibos.";
 }
 function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k==="returnDate"||k==="issued"?dateKanji($(k).value):$(k).value);return {id:currentId||Date.now().toString(),updated:new Date().toISOString(),data,expenses:expenses.map(e=>({...e,date:dateKanji(e.date)})),signatureData,inkanName}}
-function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];signatureData=r.signatureData||"";inkanName=r.inkanName||"";$("inkanName").value=inkanName;renderInkan();restoreSignature();renderRows();updateTotals()}
+function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];signatureData=r.signatureData||"";inkanName=r.inkanName||"";$("inkanName").value=inkanName;if(inkanName.trim())storeTravelerInkan();else loadTravelerInkan();renderInkan();restoreSignature();renderRows();updateTotals()}
 function saveLocal(){
  const r=collect();
  const next=[...reports];
@@ -274,7 +290,7 @@ function renderTravelerSummary(){
 }
 function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderTravelerSummary();renderSaved()}if(id==="receipts")renderReceipts()}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-function syncApplicant(){ $("applicantSign").value=$("name").value; }
+function syncApplicant(){ $("applicantSign").value=$("name").value;loadTravelerInkan(); }
 $("name").addEventListener("change",syncApplicant);
 $("name").addEventListener("input",syncApplicant);
 $("addRow").addEventListener("click",addExpense);
@@ -292,7 +308,7 @@ $("print").addEventListener("click",()=>{try{window.print()}catch(e){alert("A im
 $("new").addEventListener("click",()=>{
  if(!confirm("Começar novo relatório? Salve o atual antes, se quiser mantê-lo."))return;
  fields.forEach(k=>$(k).value=k==="issued"?dateISO(todayKanji):k==="advance"?"0":"");
- expenses=[blankExpense()];currentId=null;signatureData="";inkanName="";$("inkanName").value="";clearSignaturePad();renderInkan();renderRows();updateTotals();showTab("form");
+ expenses=[blankExpense()];currentId=null;signatureData="";clearSignaturePad();loadTravelerInkan();renderRows();updateTotals();showTab("form");
 });
 $("export").addEventListener("click",()=>{
  const b=new Blob([JSON.stringify(reports,null,2)],{type:"application/json"});
