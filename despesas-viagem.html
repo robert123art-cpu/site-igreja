@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173f35">
+<title>Controle de Despesas de Viagem</title>
+<style>
+:root{--green:#173f35;--green2:#245b4b;--paper:#f4f6f3;--ink:#1c2823;--muted:#65736c;--line:#dce4de;--white:#fff;--gold:#d9b56d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,var(--green),var(--green2));color:#fff;padding:22px max(18px,calc((100% - 1080px)/2)) 20px}
+.brand{font-size:13px;opacity:.85}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:clamp(22px,4vw,30px);margin:8px 0 4px}.sub{opacity:.85;font-size:14px}
+main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 15px;font-weight:650;white-space:nowrap;color:var(--green);cursor:pointer}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px #173f3509}.panel h2{font-size:18px;margin:0 0 14px;color:var(--green)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#43534a}input,select,textarea{font:inherit;padding:11px 12px;border:1px solid #cbd6ce;border-radius:10px;background:#fff;min-width:0;width:100%;color:var(--ink)}textarea{min-height:72px;resize:vertical}.help{font-size:12px;color:var(--muted)}.btn{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:#fff}.btn.secondary{background:#e9efeb;color:var(--green)}.btn.outline{background:#fff;border:1px solid var(--line);color:var(--green)}.btn.danger{background:#fff0ee;color:#a33b30}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f3f7f4;border-radius:12px;padding:14px}.metric small{display:block;color:var(--muted)}.metric strong{display:block;font-size:21px;margin-top:4px;color:var(--green)}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--muted);background:#f7f9f7}td input,td select{padding:8px;font-size:13px}.amount{text-align:right;font-variant-numeric:tabular-nums}.receipt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.receipt{border:1px dashed #bdc9c0;border-radius:12px;padding:10px;min-width:0}.receipt b{display:block;color:var(--green);margin-bottom:7px}.receipt img{width:100%;max-height:150px;object-fit:contain;margin-top:8px;border-radius:7px}.hidden{display:none!important}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#eef4ef;color:var(--green);font-size:12px}.note{background:#fff8e9;border:1px solid #efdfbd;color:#6d572a;border-radius:12px;padding:12px;font-size:13px}.right{text-align:right}.muted{color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+
+@media(max-width:650px){
+ .tablewrap{overflow:visible}
+ .tablewrap table{min-width:0;width:100%}
+ .tablewrap thead{display:none}
+ .tablewrap tbody{display:block}
+ .tablewrap tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:#fbfdfb}
+ .tablewrap tbody td{display:flex;flex-direction:column;gap:4px;border:0;padding:2px;min-width:0}.tablewrap tbody td::before{content:attr(data-label);font-size:11px;font-weight:700;color:var(--muted)}
+ .tablewrap tbody td:nth-child(3),.tablewrap tbody td:nth-child(4){grid-column:span 2}
+ .tablewrap tbody td:nth-child(7){align-items:flex-end}
+ .tablewrap tbody td input,.tablewrap tbody td select{width:100%;min-width:0}
+ .tablewrap tbody td .btn{white-space:normal;font-size:12px;padding:9px}
+ .cards{grid-template-columns:1fr}
+}
+
+@media(max-width:650px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.receipt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}header{padding:18px}.headrow{align-items:flex-start}}
+@media print{header,.tabs,.actions,.no-print,footer{display:none!important}body{background:#fff}main{margin:0;padding:0;max-width:none}.panel{box-shadow:none;border:0;padding:6px;margin:0 0 10px}.grid{grid-template-columns:repeat(2,1fr)}input,select,textarea{border:0;padding:2px}.receipt-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">宗教法人日本 クリスチャンコングレゲーション</div><div class="headrow"><div><h1>Controle de Despesas de Viagem</h1><div class="sub">出張旅費管理 · Registro bilíngue · Moeda: iene japonês (¥ JPY)</div></div><span class="pill" style="background:#ffffff20;color:white">Aplicativo independente</span></div></header>
+<main>
+<nav class="tabs no-print">
+<button class="tab active" data-tab="form">Lançamento / 入力</button><button class="tab" data-tab="receipts">Recibos / 領収書</button><button class="tab" data-tab="summary">Resumo / 集計</button>
+</nav>
+<section id="form" class="view">
+<div class="panel"><h2>1. Dados do solicitante e da viagem / 申請者・出張情報</h2>
+<div class="grid">
+<div class="field"><label>Nome / 氏名</label><select id="name"><option value="">Selecione / 選択してください</option><option>Carlos Sérgio Monteiro</option><option>Edson Sizuo Takuma</option><option>Fabio Barroso Schimiti</option><option>Luís Carlos Itinoce</option><option>Mauro Mori Barreto</option><option>Ronaldo José Shiga</option><option>Wilson Batista Gabriel</option></select></div>
+<div class="field"><label>Matrícula / 社員番号</label><input id="employee" placeholder="Número de identificação"></div>
+<div class="field"><label>Departamento / 部署</label><select id="department"><option value="">Selecione / 選択してください</option><option>Viagem / 出張</option><option>Piedade / 慈愛</option><option>Administração / 管理</option><option>Fundo bíblico / 聖書基金</option></select></div>
+<div class="field"><label>Centro de custo / 部門コード</label>
+<select id="costCenter">
+<option value="">Selecione / 選択してください</option>
+<option>Administração central / 中央管理部</option>
+<option>Departamento dos diáconos / 執事部</option>
+<option>Fundo bíblico / 聖書基金</option>
+</select>
+</div>
+<div class="field"><label>Destino / 出張先</label><select id="destination"><option value="">Selecione / 選択してください</option><option>ANJO-SHI 安城市</option><option>NAGOYA-SHI 名古屋市</option><option>TOYOHASHI-SHI 豊橋市</option><option>KASHIWA-SHI 柏市</option><option>KAKAMIGAHARA-SHI 各務原市</option><option>OTA-SHI 太田市</option><option>FUKUYAMA-SHI 福山市</option><option>KURE-SHI 呉市</option><option>TSUKUBAMIRAI つくばみらい市</option><option>AIKO-GUN 愛甲郡</option><option>KAMEYAMA-SHI 亀山市</option><option>OKAYA-SHI 岡谷市</option><option>OITA-SHI 大分市</option><option>KURASHIKI-SHI 倉敷市</option><option>HIRAKATA-SHI 枚方市</option><option>GAMOU-GUN 蒲生郡</option><option>FUJI-SHI 富士市</option><option>HAMAMATSU-SHI 浜松市</option><option>CHUO-SHI 中央市</option><option>YAIZU-SHI 焼津市</option><option>TAKAOKA-SHI 高岡市</option><option>NAGAHAMA-SHI 長浜市</option><option>SUZAKA-SHI 須坂市</option><option>IWATA-SHI 磐田市</option><option>KAKEGAWA-SHI 掛川市</option><option>IZUMO-SHI 出雲市</option></select></div>
+<div class="field"><label>Motivo da viagem / 出張目的</label><select id="reason"><option value="">Selecione / 選択してください</option><option>Visita Congregações / 教会訪問</option><option>Reunião Ministerial / 教役者会議</option><option>Assembleia / 総会・大会</option><option>Atendimento Espiritual / 霊的訪問</option>
+<option>Atendimento de Santa Ceia / 聖餐式の奉仕</option>
+<option>Atendimento de Batismo / 洗礼式の奉仕</option>
+<option>Atendimento de Ensaio Regional / 地区リハーサルの奉仕</option>
+<option>Atendimento da Reunião da Mocidade / 青年会の奉仕</option><option>Ida e Volta / 往復交通費</option><option>Pedágio ETC / 高速料金</option><option>Abastecimento / 車両給油</option><option>Hotel / 宿泊代</option><option>Refeição / 出張食事代</option><option>Outros / その他</option></select></div>
+<div class="field"><label>Data de saída / 出発日 (年/月/日)</label><input id="departure" type="date" lang="ja-JP"></div>
+<div class="field"><label>Data de retorno / 帰着日 (年/月/日)</label><input id="returnDate" type="date" lang="ja-JP"></div>
+<div class="field"><label>Data de emissão / 申請日 (年/月/日)</label><input id="issued" type="date" lang="ja-JP"></div>
+</div></div>
+<div class="panel"><h2>2. Detalhamento das despesas / 経費明細</h2>
+<div class="tablewrap"><table><thead><tr><th>Data / 日付 (年/月/日)</th><th>Categoria / 費目</th><th>Descrição / 内容・備考</th><th>Pagamento / 支払方法</th><th class="right">Valor (¥ JPY) / 金額</th><th>Anexo</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+<div class="actions no-print"><button type="button" class="btn" id="addRow">＋ Novo lançamento / 新規入力</button></div>
+<div class="grid" style="margin-top:14px">
+<div class="field"><label>Adiantamento recebido / 仮払金額 (¥ JPY)</label><input id="advance" type="text" inputmode="numeric" value="0" placeholder="¥ 0"></div>
+<div class="field"><label>Saídas – despesas / 支出・経費合計</label><div class="metric"><small>Total de despesas / 経費合計</small><strong id="total">¥0</strong></div></div>
+</div>
+<div class="cards" style="margin-top:10px">
+<div class="metric"><small>Entradas – adiantamento / 入金・仮払金</small><strong id="advanceMetric">¥0</strong></div>
+<div class="metric"><small>Saídas – despesas / 出金・経費</small><strong id="expenseMetric">¥0</strong></div>
+<div class="metric"><small>Saldo final (entrada − saída) / 残高</small><strong id="balance">¥0</strong></div>
+</div>
+<div class="help" style="margin-top:8px">Saldo positivo: valor não utilizado a devolver à administração. Saldo negativo: valor adicional a reembolsar ao solicitante.</div>
+</div>
+<div class="panel"><h2>3. Conferência e aprovação / 確認・承認欄</h2><div class="grid">
+<div class="field"><label>Solicitante / 申請者</label><input id="applicantSign"></div>
+<div class="field"><label>Conferência / 経理確認</label><input id="checkedBy"></div>
+<div class="field full"><label>Responsável / 承認者</label><input id="approvedBy"></div>
+</div>
+<div class="actions no-print"><button type="button" class="btn" id="save">Salvar lançamento</button><button type="button" class="btn secondary" id="new">Novo relatório</button><button type="button" class="btn outline" id="print">Imprimir / PDF</button></div>
+</div>
+</section>
+<section id="receipts" class="view hidden">
+<div class="panel"><h2>Anexo de recibos e comprovantes / 領収書・証明書添付</h2><p class="muted">Adicione uma foto ou arquivo de recibo em cada despesa. O anexo fica associado ao lançamento correspondente.</p><div id="receiptList" class="receipt-grid"></div></div>
+</section>
+<section id="summary" class="view hidden">
+<div class="panel"><h2>Resumo por categoria / 費目別集計</h2><div class="tablewrap"><table style="min-width:400px"><thead><tr><th>Categoria / 費目</th><th class="right">Total (¥) / 合計</th></tr></thead><tbody id="categorySummary"></tbody></table></div></div>
+<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo neste dispositivo.</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Exportar pasta de relatórios (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Importar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
+</section>
+<div class="note no-print">Os dados ficam armazenados neste navegador/dispositivo. Faça exportações de backup regularmente. Para acessar os mesmos relatórios em vários aparelhos ou compartilhar entre usuários, será necessário publicar o aplicativo com banco de dados e login seguros. Arquivos PDF grandes podem exceder o espaço disponível no navegador.</div>
+</main><footer>Controle de Despesas de Viagem · 経費管理</footer>
+<script>
+const categories=["Transporte / 交通費","Shinkansen / 新幹線","Pedágio ETC / 高速道路","Combustível / ガソリン","Estacionamento / 駐車場","Hospedagem / 宿泊費","Alimentação / 食事代","Materiais / 消耗品","Outros / その他"];
+const payments=["Dinheiro / 現金","Cartão Corp. / 法人カード","Cartão Pessoal / 個人カード","IC (Suica/TOICA) / 交通系IC","Transferência / 振込","Outro / その他"];
+const $=id=>document.getElementById(id);
+let expenses=[],reports=[],currentId=null;
+const fields=["name","employee","department","costCenter","destination","reason","departure","returnDate","issued","advance","applicantSign","checkedBy","approvedBy"];
+const now=new Date(),todayKanji=`${now.getFullYear()}年${String(now.getMonth()+1).padStart(2,"0")}月${String(now.getDate()).padStart(2,"0")}日`;
+const parseMoney=v=>Number(String(v??"").replace(/[^\d.-]/g,""))||0;
+const yen=n=>"¥"+Math.round(Number(n||0)).toLocaleString("ja-JP");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dateKanji(v){
+ if(!v)return "";
+ const s=String(v).trim();
+ let m=s.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/);
+ if(!m)m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
+ if(!m)return s;
+ const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+ const check=new Date(y,mo-1,d);
+ if(mo<1||mo>12||d<1||check.getFullYear()!==y||check.getMonth()!==mo-1||check.getDate()!==d)return s;
+ return `${y}年${String(mo).padStart(2,"0")}月${String(d).padStart(2,"0")}日`;
+}
+function dateISO(v){
+ if(!v)return "";
+ const s=String(v).trim();
+ let m=s.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
+ if(m)return `${m[1]}-${m[2]}-${m[3]}`;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const normalized=dateKanji(s);
+ m=normalized.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
+ return m?`${m[1]}-${m[2]}-${m[3]}`:"";
+}
+function blankExpense(){return {date:todayKanji,category:categories[0],description:"",payment:payments[0],amount:"",receipt:null,receiptName:""}}
+function updateTotals(){
+ const out=expenses.reduce((a,e)=>a+parseMoney(e.amount),0);
+ const incoming=parseMoney($("advance").value);
+ const balance=incoming-out;
+ $("total").textContent=yen(out);
+ $("expenseMetric").textContent=yen(out);
+ $("advanceMetric").textContent=yen(incoming);
+ $("balance").textContent=yen(balance);
+}
+function addExpense(){
+ expenses.push(blankExpense());renderRows();showTab("form");
+ setTimeout(()=>document.querySelector('#expenseRows tr input[data-k="amount"]')?.focus(),60);
+}
+function renderRows(){
+ const body=$("expenseRows");body.innerHTML="";
+ expenses.forEach((e,i)=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td data-label="Data / 日付"><input type="date" lang="ja-JP" value="${esc(dateISO(e.date||todayKanji))}" data-i="${i}" data-k="date"></td>
+  <td data-label="Categoria / 費目"><select data-i="${i}" data-k="category">${categories.map(x=>`<option ${x===e.category?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Descrição / 内容"><select data-i="${i}" data-k="description"><option value="">Selecione / 選択</option>${["Visita Congregações / 教会訪問","Reunião Ministerial / 教役者会議","Assembleia / 総会・大会","Atendimento Espiritual / 霊的訪問","Ida e Volta / 往復交通費","Pedágio ETC / 高速料金","Abastecimento / 車両給油","Hotel / 宿泊代","Refeição / 出張食事代","Outros / その他"].map(x=>`<option ${x===e.description?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Pagamento / 支払"><select data-i="${i}" data-k="payment">${payments.map(x=>`<option ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Valor / 金額"><input class="amount" type="text" inputmode="numeric" placeholder="¥ 0" value="${e.amount?yen(parseMoney(e.amount)):""}" data-i="${i}" data-k="amount"></td>
+  <td data-label="Recibo / 領収書"><button type="button" class="btn outline" data-goto-receipt="${i}">${e.receipt?"Ver anexo ✓":"Anexar recibo"}</button></td>
+  <td data-label="Excluir"><button type="button" class="btn danger" data-del="${i}">Excluir ×</button></td>`;
+  body.appendChild(tr);
+ });
+ body.querySelectorAll("[data-i]").forEach(el=>{
+  el.addEventListener("change",ev=>{
+   const x=ev.target,i=+x.dataset.i,k=x.dataset.k;
+   expenses[i][k]=k==="date"?dateKanji(x.value):k==="amount"?String(parseMoney(x.value)):x.value;
+   if(k==="date")x.value=expenses[i].date;
+   if(k==="amount")x.value=expenses[i].amount?yen(expenses[i].amount):"";
+   updateTotals();
+  });
+  if(el.dataset.k==="amount"){
+   el.addEventListener("focus",()=>el.value=String(parseMoney(el.value)||""));
+   el.addEventListener("input",()=>{expenses[+el.dataset.i].amount=String(parseMoney(el.value));updateTotals()});
+   el.addEventListener("blur",()=>{const i=+el.dataset.i;expenses[i].amount=String(parseMoney(el.value));el.value=expenses[i].amount?yen(expenses[i].amount):"";updateTotals()});
+  }
+ });
+ body.querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{expenses.splice(+el.dataset.del,1);renderRows()});
+ body.querySelectorAll("[data-goto-receipt]").forEach(el=>el.onclick=()=>{showTab("receipts");document.querySelector(`[data-receipt-card="${el.dataset.gotoReceipt}"]`)?.scrollIntoView({behavior:"smooth",block:"center"})});
+ updateTotals();renderReceipts();
+}
+function compressImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1100/img.width,1100/img.height,1);c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.62))};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Imagem inválida"))};img.src=url})}
+function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+async function attachReceipt(i,file){
+ if(!file)return;if(file.size>12*1024*1024){alert("O arquivo deve ter até 12 MB.");return}
+ try{if(file.type.startsWith("image/"))expenses[i].receipt=await compressImage(file);else if(file.type==="application/pdf")expenses[i].receipt=await readFile(file);else{alert("Selecione imagem ou PDF.");return}
+ expenses[i].receiptName=file.name;renderReceipts();renderRows()
+ }catch(e){alert("Falha ao anexar. Tente novamente.")}
+}
+function renderReceipts(){
+ const box=$("receiptList");box.innerHTML="";
+ expenses.forEach((e,i)=>{
+  const card=document.createElement("div");card.className="receipt";card.dataset.receiptCard=i;
+  card.innerHTML=`<b>Despesa ${i+1} / 経費 ${i+1}</b><div class="help">${esc(e.description||e.category)} · ${yen(parseMoney(e.amount))}</div>
+  <label class="btn secondary" style="display:block;text-align:center;margin-top:8px">📷 Fotografar / Selecionar
+  <input type="file" accept="image/*,application/pdf" capture="environment" data-file="${i}" style="display:none"></label>
+  <div class="help" style="margin-top:6px">${e.receipt?esc(e.receiptName||"Comprovante anexado"):"Nenhum comprovante anexado"}</div><div class="preview"></div>
+  ${e.receipt?`<button type="button" class="btn danger" data-remove="${i}" style="margin-top:8px">Excluir anexo</button>`:""}`;
+  if(e.receipt){const preview=card.querySelector(".preview");if(e.receipt.startsWith("data:image/"))preview.innerHTML=`<img src="${e.receipt}" alt="Recibo">`;else preview.innerHTML=`<a class="btn outline" href="${e.receipt}" target="_blank" rel="noopener">Abrir PDF</a>`}
+  card.querySelector("[data-file]").onchange=ev=>attachReceipt(i,ev.target.files[0]);
+  const rm=card.querySelector("[data-remove]");if(rm)rm.onclick=()=>{expenses[i].receipt=null;expenses[i].receiptName="";renderReceipts();renderRows()};
+  box.appendChild(card);
+ });
+ if(!expenses.length)box.textContent="Adicione uma despesa para anexar recibos.";
+}
+function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k==="returnDate"||k==="issued"?dateKanji($(k).value):$(k).value);return {id:currentId||Date.now().toString(),updated:new Date().toISOString(),data,expenses:expenses.map(e=>({...e,date:dateKanji(e.date)}))}}
+function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];renderRows();updateTotals()}
+function saveLocal(){
+ const r=collect();
+ const next=[...reports];
+ const i=next.findIndex(x=>x.id===r.id);
+ if(i>=0)next[i]=r;else next.unshift(r);
+ try{
+  localStorage.setItem("travelExpenseReports",JSON.stringify(next));
+  reports=next;
+  currentId=r.id;
+  renderSaved();
+  alert("Relatório salvo na pasta de relatórios deste dispositivo.");
+ }catch(e){
+  alert("Não foi possível salvar. Exporte a pasta de relatórios e verifique o espaço disponível no navegador.");
+ }
+}
+function renderSaved(){
+ const box=$("savedReports");box.innerHTML="";if(!reports.length){box.textContent="Nenhum relatório salvo neste dispositivo.";return}
+ reports.forEach(r=>{const total=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0),line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #dce4de";line.innerHTML=`<div><b>${esc(r.data?.name||"Sem nome")}</b><div class="help">${esc(r.data?.destination||"Sem destino")} · ${new Date(r.updated).toLocaleDateString("ja-JP")}</div></div><b>${yen(total)}</b><button class="btn outline">Abrir</button>`;line.querySelector("button").onclick=()=>{fill(r);showTab("form")};box.appendChild(line)})
+}
+function renderSummary(){
+ const sums={};expenses.forEach(e=>sums[e.category]=(sums[e.category]||0)+parseMoney(e.amount));$("categorySummary").innerHTML="";
+ categories.forEach(c=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${esc(c)}</td><td class="amount">${yen(sums[c]||0)}</td>`;$("categorySummary").appendChild(tr)});
+ const tr=document.createElement("tr");tr.innerHTML=`<th>TOTAL / 合計</th><th class="amount">${yen(expenses.reduce((a,e)=>a+parseMoney(e.amount),0))}</th>`;$("categorySummary").appendChild(tr);
+}
+function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderSaved()}if(id==="receipts")renderReceipts()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("addRow").addEventListener("click",addExpense);
+$("advance").addEventListener("input",updateTotals);
+$("advance").addEventListener("change",()=>{
+ $("advance").value=String(parseMoney($("advance").value));
+ updateTotals();
+});
+$("advance").addEventListener("blur",()=>{
+ $("advance").value=String(parseMoney($("advance").value));
+ updateTotals();
+});
+$("save").addEventListener("click",saveLocal);
+$("print").addEventListener("click",()=>{try{window.print()}catch(e){alert("A impressão não está disponível neste navegador.")}});
+$("new").addEventListener("click",()=>{
+ if(!confirm("Começar novo relatório? Salve o atual antes, se quiser mantê-lo."))return;
+ fields.forEach(k=>$(k).value=k==="issued"?dateISO(todayKanji):k==="advance"?"0":"");
+ expenses=[blankExpense()];currentId=null;renderRows();updateTotals();showTab("form");
+});
+$("export").addEventListener("click",()=>{
+ const b=new Blob([JSON.stringify(reports,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(b),a=document.createElement("a");
+ a.href=url;a.download="Pasta_Relatorios_Despesas_Viagem.json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+$("import").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x))throw 0;localStorage.setItem("travelExpenseReports",JSON.stringify(x));reports=x;renderSaved();alert("Pasta de relatórios importada.")}catch(e){alert("Não foi possível importar.")}ev.target.value=""};
+try{reports=JSON.parse(localStorage.getItem("travelExpenseReports")||"[]")}catch(e){reports=[]}
+["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
+$("advance").value="0";expenses=[blankExpense()];renderRows();renderSaved();
+</script></body></html>
