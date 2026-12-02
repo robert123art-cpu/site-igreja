@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173f35">
 <title>Controle de Despesas de Viagem</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#173f35;--green2:#245b4b;--paper:#f4f6f3;--ink:#1c2823;--muted:#65736c;--line:#dce4de;--white:#fff;--gold:#d9b56d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -31,6 +32,16 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 </style>
 </head>
 <body>
+<div id="travelLogin" style="display:none;position:fixed;inset:0;z-index:9999;background:#f4f6f3ee;align-items:center;justify-content:center;padding:18px">
+  <div style="width:min(420px,100%);background:#fff;border:1px solid #dce4de;border-radius:16px;padding:22px;box-shadow:0 10px 35px #173f3522">
+    <h2 style="color:#173f35;margin-top:0">Acesso ao SIGA / SIGAログイン</h2>
+    <p>Entre com o mesmo e-mail e senha usados no SIGA. / SIGAと同じメールアドレスとパスワードでログインしてください。</p>
+    <label>E-mail / メール<input id="travelLoginEmail" type="email" autocomplete="username" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
+    <label>Senha / パスワード<input id="travelLoginPassword" type="password" autocomplete="current-password" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
+    <button type="button" class="btn" onclick="travelLogin()">Entrar / ログイン</button>
+    <p id="travelLoginMessage" class="help" role="status" aria-live="polite"></p>
+  </div>
+</div>
 <header><div class="brand">宗教法人日本 クリスチャンコングレゲーション</div><div class="headrow"><div><h1>Controle de Despesas de Viagem</h1><div class="sub">出張旅費管理 · Registro bilíngue · Moeda: iene japonês (¥ JPY)</div></div><span class="pill" style="background:#ffffff20;color:white">Aplicativo independente</span></div></header>
 <main>
 <nav class="tabs no-print">
@@ -106,11 +117,15 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <section id="summary" class="view hidden">
 <div class="panel"><h2>Resumo por categoria / 費目別集計</h2><div class="tablewrap"><table style="min-width:400px"><thead><tr><th>Categoria / 費目</th><th class="right">Total (¥) / 合計</th></tr></thead><tbody id="categorySummary"></tbody></table></div></div>
 <div class="panel"><h2>Acumulado por viajante / 旅行者別累計</h2><p class="help">Soma de todos os relatórios salvos para cada viajante, mantendo cada viagem separada.</p><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Viajante / 旅行者</th><th class="right">Viagens / 出張回数</th><th class="right">Despesas / 経費合計</th><th class="right">Adiantamentos / 仮払金</th><th class="right">Saldo / 残高</th></tr></thead><tbody id="travelerSummary"></tbody></table></div></div>
-<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo neste dispositivo.</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Exportar pasta de relatórios (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Importar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
+<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Exportar pasta de relatórios (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Importar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
 </section>
-<div class="note no-print">Os dados ficam armazenados neste navegador/dispositivo. Faça exportações de backup regularmente. Para acessar os mesmos relatórios em vários aparelhos ou compartilhar entre usuários, será necessário publicar o aplicativo com banco de dados e login seguros. Arquivos PDF grandes podem exceder o espaço disponível no navegador.</div>
+<div class="note no-print">Os relatórios são salvos na conta SIGA e podem ser consultados nos aparelhos em que você entrar com o mesmo usuário. Exporte backups regularmente como cópia de segurança. / レポートはSIGAアカウントに保存され、同じユーザーでログインした端末から確認できます。定期的にバックアップをエクスポートしてください。</div>
 </main><footer>Controle de Despesas de Viagem · 経費管理</footer>
 <script>
+const SUPABASE_URL="https://uoapmjwdwtpltnxvmniy.supabase.co";
+const SUPABASE_KEY="sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D";
+const travelClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
+let travelSession=null;
 const categories=["Transporte / 交通費","Shinkansen / 新幹線","Pedágio ETC / 高速道路","Combustível / ガソリン","Estacionamento / 駐車場","Hospedagem / 宿泊費","Alimentação / 食事代","Materiais / 消耗品","Outros / その他"];
 const payments=["Dinheiro / 現金","Cartão Corp. / 法人カード","Cartão Pessoal / 個人カード","IC (Suica/TOICA) / 交通系IC","Transferência / 振込","Outro / その他"];
 const $=id=>document.getElementById(id);
@@ -254,25 +269,22 @@ function renderReceipts(){
  });
  if(!expenses.length)box.textContent="Adicione uma despesa para anexar recibos.";
 }
-function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k==="returnDate"||k==="issued"?dateKanji($(k).value):$(k).value);return {id:currentId||Date.now().toString(),updated:new Date().toISOString(),data,expenses:expenses.map(e=>({...e,date:dateKanji(e.date)})),signatureData,inkanName}}
+function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k==="returnDate"||k==="issued"?dateKanji($(k).value):$(k).value);return {id:currentId||crypto.randomUUID(),updated:new Date().toISOString(),data,expenses:expenses.map(e=>({...e,date:dateKanji(e.date)})),signatureData,inkanName}}
 function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];signatureData=r.signatureData||"";inkanName=r.inkanName||"";$("inkanName").value=inkanName;if(inkanName.trim())storeTravelerInkan();else loadTravelerInkan();renderInkan();restoreSignature();renderRows();updateTotals()}
-function saveLocal(){
+async function saveCloud(){
+ if(!travelSession){alert("Entre no SIGA antes de salvar.");return}
  const r=collect();
- const next=[...reports];
- const i=next.findIndex(x=>x.id===r.id);
- if(i>=0)next[i]=r;else next.unshift(r);
- try{
-  localStorage.setItem("travelExpenseReports",JSON.stringify(next));
-  reports=next;
-  currentId=r.id;
-  renderSaved();
-  alert("Relatório salvo na pasta de relatórios deste dispositivo.");
- }catch(e){
-  alert("Não foi possível salvar. Exporte a pasta de relatórios e verifique o espaço disponível no navegador.");
- }
+ const row={id:r.id,user_id:travelSession.user.id,traveler_name:String(r.data?.name||""),departure_date:dateISO(r.data?.departure)||null,destination:String(r.data?.destination||""),report:r,updated_at:r.updated};
+ const {error}=await travelClient.from("siga_travel_expense_reports").upsert(row);
+ if(error){console.error(error);alert("Não foi possível salvar na conta SIGA. Verifique a conexão e tente novamente.");return}
+ currentId=r.id;
+ const i=reports.findIndex(x=>x.id===r.id);if(i>=0)reports[i]=r;else reports.unshift(r);
+ renderSaved();renderTravelerSummary();
+ alert("Relatório salvo na sua conta SIGA. Ele ficará disponível no iPhone e no notebook. / SIGAアカウントに保存しました。");
 }
 function renderSaved(){
- const box=$("savedReports");box.innerHTML="";if(!reports.length){box.textContent="Nenhum relatório salvo neste dispositivo.";return}
+ const box=$("savedReports");box.innerHTML="";
+ if(!reports.length){box.textContent="Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません";return}
  reports.forEach(r=>{const total=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0),line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #dce4de";line.innerHTML=`<div><b>${esc(r.data?.name||"Sem nome")}</b><div class="help">${esc(r.data?.destination||"Sem destino")} · ${new Date(r.updated).toLocaleDateString("ja-JP")}</div></div><b>${yen(total)}</b><button class="btn outline">Abrir</button>`;line.querySelector("button").onclick=()=>{fill(r);showTab("form")};box.appendChild(line)})
 }
 function renderSummary(){
@@ -317,7 +329,7 @@ $("advance").addEventListener("blur",()=>{
  $("advance").value=String(parseMoney($("advance").value));
  updateTotals();
 });
-$("save").addEventListener("click",saveLocal);
+$("save").addEventListener("click",saveCloud);
 $("print").addEventListener("click",()=>{try{window.print()}catch(e){alert("A impressão não está disponível neste navegador.")}});
 $("new").addEventListener("click",()=>{
  if(!confirm("Começar novo relatório? Salve o atual antes, se quiser mantê-lo."))return;
@@ -331,8 +343,60 @@ $("export").addEventListener("click",()=>{
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 });
-$("import").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x))throw 0;localStorage.setItem("travelExpenseReports",JSON.stringify(x));reports=x;renderSaved();alert("Pasta de relatórios importada.")}catch(e){alert("Não foi possível importar.")}ev.target.value=""};
-try{reports=JSON.parse(localStorage.getItem("travelExpenseReports")||"[]")}catch(e){reports=[]}
+$("import").onchange=async ev=>{
+ const f=ev.target.files[0];if(!f)return;
+ try{
+  if(!travelSession)throw new Error("Entre no SIGA antes de importar.");
+  const imported=JSON.parse(await f.text());if(!Array.isArray(imported))throw new Error("Backup inválido.");
+  for(const item of imported){
+   const r={...item,id:/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(item.id||""))?item.id:crypto.randomUUID(),updated:item.updated||new Date().toISOString()};
+   const row={id:r.id,user_id:travelSession.user.id,traveler_name:String(r.data?.name||""),departure_date:dateISO(r.data?.departure)||null,destination:String(r.data?.destination||""),report:r,updated_at:r.updated};
+   const {error}=await travelClient.from("siga_travel_expense_reports").upsert(row);if(error)throw error;
+  }
+  await loadCloudReports();alert("Backup importado para a conta SIGA / SIGAアカウントにバックアップをインポートしました。");
+ }catch(e){console.error(e);alert(e.message||"Não foi possível importar.");}
+ ev.target.value="";
+};
+async function loadCloudReports(){
+ const {data,error}=await travelClient.from("siga_travel_expense_reports").select("*").order("updated_at",{ascending:false});
+ if(error)throw error;
+ reports=(data||[]).map(row=>({...row.report,id:row.id,updated:row.updated_at}));
+ renderSaved();renderTravelerSummary();
+}
+async function migrateLocalReports(){
+ const key="travelExpenseReportsMigrated:"+travelSession.user.id;
+ if(localStorage.getItem(key)==="yes")return;
+ let local=[];try{local=JSON.parse(localStorage.getItem("travelExpenseReports")||"[]")}catch(_){local=[]}
+ if(Array.isArray(local)&&local.length){
+  for(const item of local){
+   const r={...item,id:crypto.randomUUID(),updated:item.updated||new Date().toISOString(),legacyLocalId:item.id};
+   const row={id:r.id,user_id:travelSession.user.id,traveler_name:String(r.data?.name||""),departure_date:dateISO(r.data?.departure)||null,destination:String(r.data?.destination||""),report:r,updated_at:r.updated};
+   const {error}=await travelClient.from("siga_travel_expense_reports").upsert(row);if(error)throw error;
+  }
+ }
+ localStorage.setItem(key,"yes");
+}
+async function initializeTravelCloud(){
+ const message=$("travelLoginMessage");
+ try{
+  const {data,error}=await travelClient.auth.getSession();if(error)throw error;
+  travelSession=data.session;
+  if(!travelSession){$("travelLogin").style.display="flex";return}
+  $("travelLogin").style.display="none";
+  await migrateLocalReports();
+  await loadCloudReports();
+ }catch(error){console.error(error);if(message)message.textContent="Falha ao conectar ao SIGA. Atualize a página e tente novamente."}
+}
+async function travelLogin(){
+ const email=$("travelLoginEmail").value.trim(),password=$("travelLoginPassword").value,message=$("travelLoginMessage");
+ message.textContent="";
+ if(!email||!password){message.textContent="Informe o e-mail e a senha.";return}
+ try{
+  const {data,error}=await travelClient.auth.signInWithPassword({email,password});if(error)throw error;
+  travelSession=data.session;$("travelLogin").style.display="none";
+  await migrateLocalReports();await loadCloudReports();
+ }catch(error){console.error(error);message.textContent="Não foi possível entrar. Confira o e-mail e a senha do SIGA."}
+}
 ["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
-$("advance").value="0";syncApplicant();expenses=[blankExpense()];setupSignaturePad();renderInkan();renderRows();renderSaved();
+$("advance").value="0";syncApplicant();expenses=[blankExpense()];setupSignaturePad();renderInkan();renderRows();renderSaved();initializeTravelCloud();
 </script></body></html>
