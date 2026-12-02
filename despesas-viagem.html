@@ -88,6 +88,7 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 </section>
 <section id="summary" class="view hidden">
 <div class="panel"><h2>Resumo por categoria / 費目別集計</h2><div class="tablewrap"><table style="min-width:400px"><thead><tr><th>Categoria / 費目</th><th class="right">Total (¥) / 合計</th></tr></thead><tbody id="categorySummary"></tbody></table></div></div>
+<div class="panel"><h2>Acumulado por viajante / 旅行者別累計</h2><p class="help">Soma de todos os relatórios salvos para cada viajante, mantendo cada viagem separada.</p><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Viajante / 旅行者</th><th class="right">Viagens / 出張回数</th><th class="right">Despesas / 経費合計</th><th class="right">Adiantamentos / 仮払金</th><th class="right">Saldo / 残高</th></tr></thead><tbody id="travelerSummary"></tbody></table></div></div>
 <div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo neste dispositivo.</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Exportar pasta de relatórios (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Importar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
 </section>
 <div class="note no-print">Os dados ficam armazenados neste navegador/dispositivo. Faça exportações de backup regularmente. Para acessar os mesmos relatórios em vários aparelhos ou compartilhar entre usuários, será necessário publicar o aplicativo com banco de dados e login seguros. Arquivos PDF grandes podem exceder o espaço disponível no navegador.</div>
@@ -218,7 +219,29 @@ function renderSummary(){
  categories.forEach(c=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${esc(c)}</td><td class="amount">${yen(sums[c]||0)}</td>`;$("categorySummary").appendChild(tr)});
  const tr=document.createElement("tr");tr.innerHTML=`<th>TOTAL / 合計</th><th class="amount">${yen(expenses.reduce((a,e)=>a+parseMoney(e.amount),0))}</th>`;$("categorySummary").appendChild(tr);
 }
-function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderSaved()}if(id==="receipts")renderReceipts()}
+function renderTravelerSummary(){
+ const grouped={};
+ reports.forEach(r=>{
+  const name=String(r.data?.name||"").trim()||"Sem nome / 氏名未登録";
+  if(!grouped[name])grouped[name]={trips:0,expenses:0,advance:0};
+  grouped[name].trips+=1;
+  grouped[name].expenses+=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0);
+  grouped[name].advance+=parseMoney(r.data?.advance);
+ });
+ const body=$("travelerSummary");body.innerHTML="";
+ const rows=Object.entries(grouped).sort((a,b)=>b[1].expenses-a[1].expenses);
+ if(!rows.length){body.innerHTML='<tr><td colspan="5" class="muted">Nenhum relatório salvo / 保存済みレポートはありません</td></tr>';return}
+ rows.forEach(([name,v])=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${esc(name)}</td><td class="amount">${v.trips}</td><td class="amount">${yen(v.expenses)}</td><td class="amount">${yen(v.advance)}</td><td class="amount">${yen(v.advance-v.expenses)}</td>`;
+  body.appendChild(tr);
+ });
+ const totals=rows.reduce((a,[,v])=>({trips:a.trips+v.trips,expenses:a.expenses+v.expenses,advance:a.advance+v.advance}),{trips:0,expenses:0,advance:0});
+ const tr=document.createElement("tr");
+ tr.innerHTML=`<th>TOTAL / 合計</th><th class="amount">${totals.trips}</th><th class="amount">${yen(totals.expenses)}</th><th class="amount">${yen(totals.advance)}</th><th class="amount">${yen(totals.advance-totals.expenses)}</th>`;
+ body.appendChild(tr);
+}
+function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderTravelerSummary();renderSaved()}if(id==="receipts")renderReceipts()}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function syncApplicant(){ $("applicantSign").value=$("name").value; }
 $("name").addEventListener("change",syncApplicant);
