@@ -50,6 +50,7 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <option>Fundo bíblico / 聖書基金</option>
 </select>
 </div>
+<div class="field"><label>Partida / 出発地</label><select id="origin"><option value="">Selecione / 選択してください</option><option>ANJO-SHI 安城市</option><option>NAGOYA-SHI 名古屋市</option><option>TOYOHASHI-SHI 豊橋市</option><option>KASHIWA-SHI 柏市</option><option>KAKAMIGAHARA-SHI 各務原市</option><option>OTA-SHI 太田市</option><option>FUKUYAMA-SHI 福山市</option><option>KURE-SHI 呉市</option><option>TSUKUBAMIRAI つくばみらい市</option><option>AIKO-GUN 愛甲郡</option><option>KAMEYAMA-SHI 亀山市</option><option>OKAYA-SHI 岡谷市</option><option>OITA-SHI 大分市</option><option>KURASHIKI-SHI 倉敷市</option><option>HIRAKATA-SHI 枚方市</option><option>GAMOU-GUN 蒲生郡</option><option>FUJI-SHI 富士市</option><option>HAMAMATSU-SHI 浜松市</option><option>CHUO-SHI 中央市</option><option>YAIZU-SHI 焼津市</option><option>TAKAOKA-SHI 高岡市</option><option>NAGAHAMA-SHI 長浜市</option><option>SUZAKA-SHI 須坂市</option><option>IWATA-SHI 磐田市</option><option>KAKEGAWA-SHI 掛川市</option><option>IZUMO-SHI 出雲市</option></select></div>
 <div class="field"><label>Destino / 出張先</label><select id="destination"><option value="">Selecione / 選択してください</option><option>ANJO-SHI 安城市</option><option>NAGOYA-SHI 名古屋市</option><option>TOYOHASHI-SHI 豊橋市</option><option>KASHIWA-SHI 柏市</option><option>KAKAMIGAHARA-SHI 各務原市</option><option>OTA-SHI 太田市</option><option>FUKUYAMA-SHI 福山市</option><option>KURE-SHI 呉市</option><option>TSUKUBAMIRAI つくばみらい市</option><option>AIKO-GUN 愛甲郡</option><option>KAMEYAMA-SHI 亀山市</option><option>OKAYA-SHI 岡谷市</option><option>OITA-SHI 大分市</option><option>KURASHIKI-SHI 倉敷市</option><option>HIRAKATA-SHI 枚方市</option><option>GAMOU-GUN 蒲生郡</option><option>FUJI-SHI 富士市</option><option>HAMAMATSU-SHI 浜松市</option><option>CHUO-SHI 中央市</option><option>YAIZU-SHI 焼津市</option><option>TAKAOKA-SHI 高岡市</option><option>NAGAHAMA-SHI 長浜市</option><option>SUZAKA-SHI 須坂市</option><option>IWATA-SHI 磐田市</option><option>KAKEGAWA-SHI 掛川市</option><option>IZUMO-SHI 出雲市</option></select></div>
 <div class="field"><label>Motivo da viagem / 出張目的</label><select id="reason"><option value="">Selecione / 選択してください</option><option>Visita Congregações / 教会訪問</option><option>Reunião Ministerial / 教役者会議</option><option>Assembleia / 総会・大会</option><option>Atendimento Espiritual / 霊的訪問</option>
 <option>Atendimento de Santa Ceia / 聖餐式の奉仕</option>
@@ -96,7 +97,7 @@ const categories=["Transporte / 交通費","Shinkansen / 新幹線","Pedágio ET
 const payments=["Dinheiro / 現金","Cartão Corp. / 法人カード","Cartão Pessoal / 個人カード","IC (Suica/TOICA) / 交通系IC","Transferência / 振込","Outro / その他"];
 const $=id=>document.getElementById(id);
 let expenses=[],reports=[],currentId=null;
-const fields=["name","employee","department","costCenter","destination","reason","departure","returnDate","issued","advance","applicantSign","checkedBy","approvedBy"];
+const fields=["name","employee","department","costCenter","origin","destination","reason","departure","returnDate","issued","advance","applicantSign","checkedBy","approvedBy"];
 const now=new Date(),todayKanji=`${now.getFullYear()}年${String(now.getMonth()+1).padStart(2,"0")}月${String(now.getDate()).padStart(2,"0")}日`;
 const parseMoney=v=>Number(String(v??"").replace(/[^\d.-]/g,""))||0;
 const yen=n=>"¥"+Math.round(Number(n||0)).toLocaleString("ja-JP");
