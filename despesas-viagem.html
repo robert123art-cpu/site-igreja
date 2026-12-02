@@ -39,7 +39,21 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <section id="form" class="view">
 <div class="panel"><h2>1. Dados do solicitante e da viagem / 申請者・出張情報</h2>
 <div class="grid">
-<div class="field"><label>Nome / 氏名</label><select id="name" onchange="document.getElementById('applicantSign').value=this.value" oninput="document.getElementById('applicantSign').value=this.value"><option value="">Selecione / 選択してください</option><option>Carlos Sérgio Monteiro</option><option>Edson Sizuo Takuma</option><option>Fabio Barroso Schimiti</option><option>Luís Carlos Itinoce</option><option>Mauro Mori Barreto</option><option>Ronaldo José Shiga</option><option>Wilson Batista Gabriel</option></select></div>
+<div class="field"><label>Nome / 氏名</label><select id="name" onchange="document.getElementById('applicantSign').value=this.value" oninput="document.getElementById('applicantSign').value=this.value">
+<option value="">Selecione / 選択してください</option>
+<optgroup label="Administração / 管理部">
+<option>Akiyoshi Hirama</option><option>Anderson candido da Silva</option><option>Anderson Mioyshi Matuoka</option><option>Atos Roberto Tosha</option><option>Carlos Eduardo Arai</option><option>Carlos Eduardo Issamu Oshiro</option><option>Claudio Hirofumi Eizono</option><option>Deotrove de Lima Neto</option><option>Eric Dos Santos Moreno</option><option>Everton Tavares Pereira</option><option>Fabio Tadashi Tsuyama</option><option>Fábio Haseyama</option><option>FRANCISCO NAKAMURA</option><option>Ivo vicente de oliveira junior</option><option>Lucas Sakamoto</option><option>Marcílio Tasso</option><option>Marcio de Moraes</option><option>Marcos Jose Dos Santos Rodrigues</option><option>Marcos Yasuhito</option><option>Milton toshiaki itaya</option><option>Nobuyuki Mikawa</option><option>Paulo Otaki</option><option>Rene Hiroshi shishido</option><option>Samuel Mazikina</option><option>Sanue Yoshioka De Oliveira</option><option>Uriel Kouken Yano</option><option>Wellington de Almeida Aguiar Yamamoto</option>
+</optgroup>
+<optgroup label="Conselho Fiscal / 監査委員会">
+<option>Alex Sandro Silva Minami</option><option>João Henrique Julio de Souza</option><option>Mario Sasaki</option>
+</optgroup>
+<optgroup label="Diáconos / 執事">
+<option>Abner Paulo da Rocha Soares Kanekiyo</option><option>Antônio Aparecido Brizolla</option><option>Carlos Roberto Ogata</option><option>Diego Kenji Ribeiro Chinen</option><option>Gilberto De Lima Costa</option><option>Jeremias Antônio dos Santos</option><option>Josué Gonçalves de Souza</option><option>Marcelo Akamine da Silva</option><option>Melquior Okubo Mendes</option><option>Nelson Sadayuki Tanikawa</option><option>Sergio Rodrigues Machado</option>
+</optgroup>
+<optgroup label="Outros viajantes / その他">
+<option>Carlos Sérgio Monteiro</option><option>Edson Sizuo Takuma</option><option>Fabio Barroso Schimiti</option><option>Luís Carlos Itinoce</option><option>Mauro Mori Barreto</option><option>Ronaldo José Shiga</option><option>Wilson Batista Gabriel</option>
+</optgroup>
+</select></div>
 <div class="field"><label>Matrícula / 社員番号</label><input id="employee" placeholder="Número de identificação"></div>
 <div class="field"><label>Departamento / 部署</label><select id="costCenter">
 <option value="">Selecione / 選択してください</option>
