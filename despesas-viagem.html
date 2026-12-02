@@ -39,7 +39,7 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <section id="form" class="view">
 <div class="panel"><h2>1. Dados do solicitante e da viagem / 申請者・出張情報</h2>
 <div class="grid">
-<div class="field"><label>Nome / 氏名</label><select id="name"><option value="">Selecione / 選択してください</option><option>Carlos Sérgio Monteiro</option><option>Edson Sizuo Takuma</option><option>Fabio Barroso Schimiti</option><option>Luís Carlos Itinoce</option><option>Mauro Mori Barreto</option><option>Ronaldo José Shiga</option><option>Wilson Batista Gabriel</option></select></div>
+<div class="field"><label>Nome / 氏名</label><select id="name" onchange="document.getElementById('applicantSign').value=this.value" oninput="document.getElementById('applicantSign').value=this.value"><option value="">Selecione / 選択してください</option><option>Carlos Sérgio Monteiro</option><option>Edson Sizuo Takuma</option><option>Fabio Barroso Schimiti</option><option>Luís Carlos Itinoce</option><option>Mauro Mori Barreto</option><option>Ronaldo José Shiga</option><option>Wilson Batista Gabriel</option></select></div>
 <div class="field"><label>Matrícula / 社員番号</label><input id="employee" placeholder="Número de identificação"></div>
 <div class="field"><label>Departamento / 部署</label><select id="costCenter">
 <option value="">Selecione / 選択してください</option>
@@ -76,7 +76,7 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <div class="help" style="margin-top:8px">Saldo positivo: valor não utilizado a devolver à administração. Saldo negativo: valor adicional a reembolsar ao solicitante.</div>
 </div>
 <div class="panel"><h2>3. Conferência e aprovação / 確認・承認欄</h2><div class="grid">
-<div class="field"><label>Solicitante / 申請者</label><input id="applicantSign" readonly placeholder="Preenchido automaticamente / 自動入力"></div>
+<div class="field"><label>Solicitante / 申請者</label><input id="applicantSign" type="text" readonly aria-readonly="true" placeholder="Aguardando seleção do nome / 氏名選択待ち"></div>
 <div class="field"><label>Conferência / 経理確認</label><input id="checkedBy"></div>
 <div class="field full"><label>Responsável / 承認者</label><input id="approvedBy"></div>
 </div>
