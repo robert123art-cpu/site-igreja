@@ -112,7 +112,7 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <div class="field"><label>Nome para Inkan digital / 電子印鑑の名前</label><input id="inkanName" maxlength="4" placeholder="Ex.: 藤社 ou TOSHA"></div>
 <div class="field"><label>Inkan digital / 電子印鑑</label><div id="inkanPreview" class="inkan-preview" aria-label="Pré-visualização do inkan">印</div></div>
 </div>
-<div class="actions no-print"><button type="button" class="btn" id="save">Salvar lançamento</button><button type="button" class="btn secondary" id="new">Novo relatório</button><button type="button" class="btn outline" id="print">Imprimir / PDF</button></div>
+<div class="actions no-print"><button type="button" class="btn" id="save">Salvar lançamento</button><button type="button" class="btn secondary" id="new">Novo relatório</button><button type="button" class="btn outline" id="print">Gerar PDF / 印刷</button></div>
 </div>
 </section>
 <section id="receipts" class="view hidden">
@@ -121,9 +121,9 @@ main{max-width:1080px;margin:18px auto;padding:0 14px 50px}.tabs{display:flex;ga
 <section id="summary" class="view hidden">
 <div class="panel"><h2>Resumo por categoria / 費目別集計</h2><div class="tablewrap"><table style="min-width:0;width:100%;table-layout:fixed"><thead><tr><th>Categoria / 費目</th><th class="right">Total (¥) / 合計</th></tr></thead><tbody id="categorySummary"></tbody></table></div></div>
 <div class="panel"><h2>Acumulado por viajante / 旅行者別累計</h2><p class="help">Soma de todos os relatórios salvos para cada viajante, mantendo cada viagem separada.</p><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Viajante / 旅行者</th><th class="right">Viagens / 出張回数</th><th class="right">Despesas / 経費合計</th><th class="right">Adiantamentos / 仮払金</th><th class="right">Saldo / 残高</th></tr></thead><tbody id="travelerSummary"></tbody></table></div></div>
-<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Exportar pasta de relatórios (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Importar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
+<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Backup de segurança (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Restaurar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
 </section>
-<div class="note no-print">Os relatórios são salvos na conta SIGA e podem ser consultados nos aparelhos em que você entrar com o mesmo usuário. Exporte backups regularmente como cópia de segurança. / レポートはSIGAアカウントに保存され、同じユーザーでログインした端末から確認できます。定期的にバックアップをエクスポートしてください。</div>
+<div class="note no-print">Os relatórios são salvos na conta SIGA e podem ser consultados nos aparelhos em que você entrar com o mesmo usuário. Use o botão PDF para abrir e imprimir relatórios. O backup JSON é apenas para restauração dos dados. / レポートはSIGAアカウントに保存され、同じユーザーでログインした端末から確認できます。定期的にバックアップをエクスポートしてください。</div>
 </main><footer>Controle de Despesas de Viagem · 経費管理</footer>
 <script>
 const SUPABASE_URL="https://uoapmjwdwtpltnxvmniy.supabase.co";
@@ -289,7 +289,7 @@ async function saveCloud(){
 function renderSaved(){
  const box=$("savedReports");box.innerHTML="";
  if(!reports.length){box.textContent="Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません";return}
- reports.forEach(r=>{const total=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0),line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #dce4de";line.innerHTML=`<div><b>${esc(r.data?.name||"Sem nome")}</b><div class="help">${esc(r.data?.destination||"Sem destino")} · ${new Date(r.updated).toLocaleDateString("ja-JP")}</div></div><b>${yen(total)}</b><button class="btn outline">Abrir</button>`;line.querySelector("button").onclick=()=>{fill(r);showTab("form")};box.appendChild(line)})
+ reports.forEach(r=>{const total=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0),line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #dce4de";line.innerHTML=`<div><b>${esc(r.data?.name||"Sem nome")}</b><div class="help">${esc(r.data?.destination||"Sem destino")} · ${new Date(r.updated).toLocaleDateString("ja-JP")}</div></div><b>${yen(total)}</b><div class="actions" style="margin:0"><button class="btn outline open-report">Abrir</button><button class="btn pdf-report">PDF / 印刷</button></div>`;line.querySelector(".open-report").onclick=()=>{fill(r);showTab("form")};line.querySelector(".pdf-report").onclick=()=>{fill(r);showTab("form");setTimeout(()=>window.print(),350)};box.appendChild(line)})
 }
 function renderSummary(){
  const sums={};expenses.forEach(e=>sums[e.category]=(sums[e.category]||0)+parseMoney(e.amount));$("categorySummary").innerHTML="";
