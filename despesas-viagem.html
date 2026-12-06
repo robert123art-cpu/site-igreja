@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 13287)
-Total output lines: 557
-
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -163,7 +160,68 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
 <section id="summary" class="view hidden">
 <div class="panel"><h2>Resumo por categoria / 費目別集計</h2><div class="tablewrap"><table style="min-width:0;width:100%;table-layout:fixed"><thead><tr><th>Categoria / 費目</th><th class="right">Total (¥) / 合計</th></tr></thead><tbody id="categorySummary"></tbody></table></div></div>
 <div class="panel"><h2>Acumulado por viajante / 旅行者別累計</h2><p class="help">Soma de todos os relatórios salvos para cada viajante, mantendo cada viagem separada.</p><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Viajante / 旅行者</th><th class="right">Viagens / 出張回数</th><th class="right">Despesas / 経費合計</th><th class="right">Adiantamentos / 仮払金</th><th class="right">Saldo / 残高</th></tr></thead><tbody id="travelerSummary"></tbody></table></div></div>
-<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><di…1287 tokens truncated…on>${payments.map(x=>`<option value="${esc(x)}" ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Backup de segurança (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Restaurar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
+</section>
+<div class="note no-print">Os relatórios são salvos na conta SIGA e podem ser consultados nos aparelhos em que você entrar com o mesmo usuário. Use o botão PDF para abrir e imprimir relatórios. O backup JSON é apenas para restauração dos dados. / レポートはSIGAアカウントに保存され、同じユーザーでログインした端末から確認できます。定期的にバックアップをエクスポートしてください。</div>
+</main><footer>Controle de Despesas de Viagem · 経費管理</footer>
+<script>
+const SUPABASE_URL="https://uoapmjwdwtpltnxvmniy.supabase.co";
+const SUPABASE_KEY="sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D";
+const travelClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
+const TRAVEL_ADMIN_IDS=new Set(["09ce87fb-ee13-44a5-9975-b32542169527","2795f0ac-e6fa-4990-a275-b0e28767f5fb","9ecd0144-fb9e-440b-94b1-0248f7be6e2f"]);
+let travelSession=null;
+const categories=["Transporte / 交通費","Shinkansen / 新幹線","Pedágio ETC / 高速道路","Combustível / ガソリン","Estacionamento / 駐車場","Hospedagem / 宿泊費","Alimentação / 食事代","Materiais / 消耗品","Outros / その他"];
+const payments=["Dinheiro / 現金","Cartão Corp. / 法人カード","Cartão Pessoal / 個人カード","IC (Suica/TOICA) / 交通系IC","Transferência / 振込","Outro / その他"];
+const $=id=>document.getElementById(id);
+let expenses=[],reports=[],currentId=null,signatureData="",inkanName="";
+const fields=["name","employee","department","costCenter","origin","destination","reason","departure","returnDate","issued","advance","applicantSign","checkedBy","approvedBy"];
+const now=new Date(),todayKanji=`${now.getFullYear()}年${String(now.getMonth()+1).padStart(2,"0")}月${String(now.getDate()).padStart(2,"0")}日`;
+const parseMoney=v=>Number(String(v??"").replace(/[^\d.-]/g,""))||0;
+const yen=n=>"¥"+Math.round(Number(n||0)).toLocaleString("ja-JP");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dateKanji(v){
+ if(!v)return "";
+ const s=String(v).trim();
+ let m=s.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/);
+ if(!m)m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
+ if(!m)return s;
+ const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+ const check=new Date(y,mo-1,d);
+ if(mo<1||mo>12||d<1||check.getFullYear()!==y||check.getMonth()!==mo-1||check.getDate()!==d)return s;
+ return `${y}年${String(mo).padStart(2,"0")}月${String(d).padStart(2,"0")}日`;
+}
+function dateISO(v){
+ if(!v)return "";
+ const s=String(v).trim();
+ let m=s.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
+ if(m)return `${m[1]}-${m[2]}-${m[3]}`;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const normalized=dateKanji(s);
+ m=normalized.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
+ return m?`${m[1]}-${m[2]}-${m[3]}`:"";
+}
+function blankExpense(){return {date:todayKanji,category:"",description:"",payment:"",amount:"",receipt:null,receiptName:""}}
+function updateTotals(){
+ const out=expenses.reduce((a,e)=>a+parseMoney(e.amount),0);
+ const incoming=parseMoney($("advance").value);
+ const balance=incoming-out;
+ $("total").textContent=yen(out);
+ $("expenseMetric").textContent=yen(out);
+ $("advanceMetric").textContent=yen(incoming);
+ $("balance").textContent=yen(balance);
+}
+function addExpense(){
+ expenses.push(blankExpense());renderRows();showTab("form");
+ setTimeout(()=>document.querySelector('#expenseRows tr input[data-k="amount"]')?.focus(),60);
+}
+function renderRows(){
+ const body=$("expenseRows");body.innerHTML="";
+ expenses.forEach((e,i)=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td data-label="Data / 日付"><input type="date" lang="ja-JP" value="${esc(dateISO(e.date||todayKanji))}" data-i="${i}" data-k="date"></td>
+  <td data-label="Categoria / 費目"><select data-i="${i}" data-k="category"><option value="">Selecione / 選択してください</option>${categories.map(x=>`<option value="${esc(x)}" ${x===e.category?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Descrição / 内容"><select data-i="${i}" data-k="description"><option value="">Selecione / 選択</option>${["Visita Congregações / 教会訪問","Reunião Ministerial / 教役者会議","Assembleia / 総会・大会","Atendimento Espiritual / 霊的訪問","Ida e Volta / 往復交通費","Pedágio ETC / 高速料金","Abastecimento / 車両給油","Hotel / 宿泊代","Refeição / 出張食事代","Outros / その他"].map(x=>`<option ${x===e.description?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+  <td data-label="Pagamento / 支払"><select data-i="${i}" data-k="payment"><option value="">Selecione / 選択してください</option>${payments.map(x=>`<option value="${esc(x)}" ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
   <td data-label="Valor / 金額"><input class="amount" type="text" inputmode="numeric" placeholder="¥ 0" value="${e.amount?yen(parseMoney(e.amount)):""}" data-i="${i}" data-k="amount"></td>
   <td data-label="Recibo / 領収書"><button type="button" class="btn outline" data-goto-receipt="${i}">${e.receipt?"Ver anexo ✓":"Anexar recibo"}</button></td>
   <td data-label="Excluir"><button type="button" class="btn danger" data-del="${i}">Excluir ×</button></td>`;
@@ -496,4 +554,3 @@ async function travelLogin(){
 ["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
 $("advance").value="0";syncApplicant();expenses=[blankExpense()];setupSignaturePad();renderInkan();renderRows();renderSaved();initializeTravelCloud();
 </script></body></html>
-
