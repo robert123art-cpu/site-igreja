@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 13287)
+Total output lines: 557
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -40,6 +43,7 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
 .btn.outline,.tab{color:#285d7a;border-color:#c9e0ee}
 .panel h2,.brand,.metric strong{color:#285d7a}
 .pill{background:#e5f3fb;color:#285d7a}
+.travel-auth-secondary{display:block;width:100%;margin-top:10px}.travel-admin-list{display:grid;gap:9px;max-height:48vh;overflow:auto;margin-top:12px}.travel-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:11px}.travel-admin-row small{display:block;color:var(--muted);margin-top:3px}.travel-code-box{margin-top:14px;padding:12px;background:#edf7fc;border:1px solid #c9e0ee;border-radius:10px}.travel-code-value{font-family:ui-monospace,monospace;word-break:break-all;font-size:15px;font-weight:700;margin:8px 0}.travel-auth-panel label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}.travel-auth-panel input{display:block;width:100%;padding:11px;margin-top:5px;border:1px solid #cbd6ce;border-radius:9px}.travel-auth-panel .btn{margin-top:12px}.travel-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.travel-status{min-height:22px;color:var(--muted);font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -50,14 +54,45 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
     <label>ID de usuário / ユーザーID<input id="travelLoginUsername" type="text" autocomplete="username" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
     <label>Senha / パスワード<input id="travelLoginPassword" type="password" autocomplete="current-password" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
     <button type="button" class="btn" onclick="travelLogin()">Entrar / ログイン</button>
+    <button type="button" class="btn secondary travel-auth-secondary" onclick="showTravelRegistration()">Tenho uma senha provisória / 仮パスワードを持っています</button>
     <p id="travelLoginMessage" class="help" role="status" aria-live="polite"></p>
   </div>
 </div>
-<header><div class="brand">宗教法人日本 クリスチャンコングレゲーション</div><div class="headrow"><div><h1>Controle de Despesas de Viagem</h1><div class="sub">出張旅費管理 · Registro bilíngue · Moeda: iene japonês (¥ JPY)</div></div><span class="pill" style="background:#ffffff20;color:white">Aplicativo independente</span></div></header>
+<div id="travelRegistration" style="display:none;position:fixed;inset:0;z-index:10000;background:#f4f6f3ee;align-items:center;justify-content:center;padding:18px">
+  <div class="travel-auth-panel" style="width:min(440px,100%);max-height:92vh;overflow:auto;background:#fff;border:1px solid #dce4de;border-radius:16px;padding:22px;box-shadow:0 10px 35px #173f3522">
+    <h2 style="color:#173f35;margin-top:0">Criar acesso de viajante / 旅行者アカウント登録</h2>
+    <p>Use a senha provisória individual fornecida por um dos administradores. Ela vale uma vez e expira em 30 dias. Depois, escolha seu ID e sua senha pessoal. / 管理者から受け取った個別の仮パスワードを入力してください。1回のみ使用でき、30日で期限切れになります。</p>
+    <label>Senha provisória / 仮パスワード<input id="travelRegistrationCode" type="text" autocomplete="one-time-code" maxlength="100"></label>
+    <label>Novo ID / 新しいユーザーID<input id="travelRegistrationUsername" type="text" autocomplete="username" minlength="3" maxlength="30"></label>
+    <label>Nova senha / 新しいパスワード<input id="travelRegistrationPassword" type="password" autocomplete="new-password" minlength="10" maxlength="72"></label>
+    <label>Repita a senha / パスワード確認<input id="travelRegistrationPasswordConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="72"></label>
+    <button type="button" class="btn" id="travelRegistrationSubmit" onclick="travelRegister()">Criar acesso / 登録</button>
+    <button type="button" class="btn secondary travel-auth-secondary" onclick="closeTravelRegistration()">Voltar ao login / ログインへ戻る</button>
+    <p id="travelRegistrationMessage" class="travel-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div id="travelAdminOverlay" style="display:none;position:fixed;inset:0;z-index:9998;background:#f4f6f3ee;align-items:center;justify-content:center;padding:18px">
+  <div style="width:min(720px,100%);max-height:92vh;overflow:auto;background:#fff;border:1px solid #dce4de;border-radius:16px;padding:20px;box-shadow:0 10px 35px #173f3522">
+    <div class="travel-panel-head"><h2 style="color:#173f35;margin:0">Acesso dos viajantes / 旅行者アカウント</h2><button type="button" class="btn secondary" onclick="closeTravelAdmin()">Fechar / 閉じる</button></div>
+    <p class="help">Somente os três administradores autorizados podem emitir senhas provisórias. Cada senha serve para um viajante, uma vez, por até 30 dias. / 仮パスワードは3名の管理者のみ発行できます。</p>
+    <p class="help">Gerar outra senha para a mesma pessoa invalida a anterior. Compartilhe a senha apenas com o viajante indicado. / 同じ人の仮パスワードを再発行すると、前のパスワードは無効になります。指定された旅行者本人にのみ共有してください。</p>
+    <button type="button" class="btn secondary" onclick="loadTravelOnboarding()">Atualizar lista / 一覧を更新</button>
+    <p id="travelAdminMessage" class="travel-status" role="status" aria-live="polite"></p>
+    <div id="travelAdminMembers" class="travel-admin-list"></div>
+    <div id="travelTempCodeBox" class="travel-code-box" style="display:none">
+      <b id="travelTempCodeMember"></b>
+      <p class="help">Compartilhe diretamente com esta pessoa. A senha é exibida somente agora; gerar outra para o mesmo viajante invalida a anterior. / 本人に直接伝えてください。</p>
+      <div id="travelTempCodeValue" class="travel-code-value"></div>
+      <button type="button" class="btn secondary" onclick="copyTravelTempCode()">Copiar senha provisória / 仮パスワードをコピー</button>
+    </div>
+  </div>
+</div>
+<header><div class="brand">宗教法人日本 クリスチャンコングレゲーション</div><div class="headrow"><div><h1>Controle de Despesas de Viagem</h1><div class="sub">出張旅費管理 · Registro bilíngue · Moeda: iene japonês (¥ JPY)</div></div><span class="pill" style="background:#ffffff20;color:white">Aplicativo independente</span><button id="travelAdminButton" type="button" class="btn outline hidden" onclick="openTravelAdmin()">Administração / 管理</button></div></header>
 <main>
 <nav class="tabs no-print">
 <button class="tab active" data-tab="form">Lançamento / 入力</button><button class="tab" data-tab="receipts">Recibos / 領収書</button><button class="tab" data-tab="summary">Resumo / 集計</button>
 </nav>
+<section id="travelAdminPanel" class="view hidden"></section>
 <section id="form" class="view">
 <div class="panel"><h2>1. Dados do solicitante e da viagem / 申請者・出張情報</h2>
 <div class="grid">
@@ -128,67 +163,7 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
 <section id="summary" class="view hidden">
 <div class="panel"><h2>Resumo por categoria / 費目別集計</h2><div class="tablewrap"><table style="min-width:0;width:100%;table-layout:fixed"><thead><tr><th>Categoria / 費目</th><th class="right">Total (¥) / 合計</th></tr></thead><tbody id="categorySummary"></tbody></table></div></div>
 <div class="panel"><h2>Acumulado por viajante / 旅行者別累計</h2><p class="help">Soma de todos os relatórios salvos para cada viajante, mantendo cada viagem separada.</p><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Viajante / 旅行者</th><th class="right">Viagens / 出張回数</th><th class="right">Despesas / 経費合計</th><th class="right">Adiantamentos / 仮払金</th><th class="right">Saldo / 残高</th></tr></thead><tbody id="travelerSummary"></tbody></table></div></div>
-<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><div class="actions no-print"><button type="button" class="btn secondary" id="export">Backup de segurança (JSON)</button><label class="btn outline" style="display:inline-flex;align-items:center">Restaurar backup<input id="import" type="file" accept="application/json" hidden></label></div></div>
-</section>
-<div class="note no-print">Os relatórios são salvos na conta SIGA e podem ser consultados nos aparelhos em que você entrar com o mesmo usuário. Use o botão PDF para abrir e imprimir relatórios. O backup JSON é apenas para restauração dos dados. / レポートはSIGAアカウントに保存され、同じユーザーでログインした端末から確認できます。定期的にバックアップをエクスポートしてください。</div>
-</main><footer>Controle de Despesas de Viagem · 経費管理</footer>
-<script>
-const SUPABASE_URL="https://uoapmjwdwtpltnxvmniy.supabase.co";
-const SUPABASE_KEY="sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D";
-const travelClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
-let travelSession=null;
-const categories=["Transporte / 交通費","Shinkansen / 新幹線","Pedágio ETC / 高速道路","Combustível / ガソリン","Estacionamento / 駐車場","Hospedagem / 宿泊費","Alimentação / 食事代","Materiais / 消耗品","Outros / その他"];
-const payments=["Dinheiro / 現金","Cartão Corp. / 法人カード","Cartão Pessoal / 個人カード","IC (Suica/TOICA) / 交通系IC","Transferência / 振込","Outro / その他"];
-const $=id=>document.getElementById(id);
-let expenses=[],reports=[],currentId=null,signatureData="",inkanName="";
-const fields=["name","employee","department","costCenter","origin","destination","reason","departure","returnDate","issued","advance","applicantSign","checkedBy","approvedBy"];
-const now=new Date(),todayKanji=`${now.getFullYear()}年${String(now.getMonth()+1).padStart(2,"0")}月${String(now.getDate()).padStart(2,"0")}日`;
-const parseMoney=v=>Number(String(v??"").replace(/[^\d.-]/g,""))||0;
-const yen=n=>"¥"+Math.round(Number(n||0)).toLocaleString("ja-JP");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function dateKanji(v){
- if(!v)return "";
- const s=String(v).trim();
- let m=s.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/);
- if(!m)m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
- if(!m)return s;
- const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
- const check=new Date(y,mo-1,d);
- if(mo<1||mo>12||d<1||check.getFullYear()!==y||check.getMonth()!==mo-1||check.getDate()!==d)return s;
- return `${y}年${String(mo).padStart(2,"0")}月${String(d).padStart(2,"0")}日`;
-}
-function dateISO(v){
- if(!v)return "";
- const s=String(v).trim();
- let m=s.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
- if(m)return `${m[1]}-${m[2]}-${m[3]}`;
- if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
- const normalized=dateKanji(s);
- m=normalized.match(/^(\d{4})年(\d{2})月(\d{2})日$/);
- return m?`${m[1]}-${m[2]}-${m[3]}`:"";
-}
-function blankExpense(){return {date:todayKanji,category:"",description:"",payment:"",amount:"",receipt:null,receiptName:""}}
-function updateTotals(){
- const out=expenses.reduce((a,e)=>a+parseMoney(e.amount),0);
- const incoming=parseMoney($("advance").value);
- const balance=incoming-out;
- $("total").textContent=yen(out);
- $("expenseMetric").textContent=yen(out);
- $("advanceMetric").textContent=yen(incoming);
- $("balance").textContent=yen(balance);
-}
-function addExpense(){
- expenses.push(blankExpense());renderRows();showTab("form");
- setTimeout(()=>document.querySelector('#expenseRows tr input[data-k="amount"]')?.focus(),60);
-}
-function renderRows(){
- const body=$("expenseRows");body.innerHTML="";
- expenses.forEach((e,i)=>{
-  const tr=document.createElement("tr");
-  tr.innerHTML=`<td data-label="Data / 日付"><input type="date" lang="ja-JP" value="${esc(dateISO(e.date||todayKanji))}" data-i="${i}" data-k="date"></td>
-  <td data-label="Categoria / 費目"><select data-i="${i}" data-k="category"><option value="">Selecione / 選択してください</option>${categories.map(x=>`<option value="${esc(x)}" ${x===e.category?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
-  <td data-label="Descrição / 内容"><select data-i="${i}" data-k="description"><option value="">Selecione / 選択</option>${["Visita Congregações / 教会訪問","Reunião Ministerial / 教役者会議","Assembleia / 総会・大会","Atendimento Espiritual / 霊的訪問","Ida e Volta / 往復交通費","Pedágio ETC / 高速料金","Abastecimento / 車両給油","Hotel / 宿泊代","Refeição / 出張食事代","Outros / その他"].map(x=>`<option ${x===e.description?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
-  <td data-label="Pagamento / 支払"><select data-i="${i}" data-k="payment"><option value="">Selecione / 選択してください</option>${payments.map(x=>`<option value="${esc(x)}" ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
+<div class="panel"><h2>Pasta de relatórios / レポート保存フォルダー</h2><div id="savedReports" class="muted">Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません</div><di…1287 tokens truncated…on>${payments.map(x=>`<option value="${esc(x)}" ${x===e.payment?"selected":""}>${esc(x)}</option>`).join("")}</select></td>
   <td data-label="Valor / 金額"><input class="amount" type="text" inputmode="numeric" placeholder="¥ 0" value="${e.amount?yen(parseMoney(e.amount)):""}" data-i="${i}" data-k="amount"></td>
   <td data-label="Recibo / 領収書"><button type="button" class="btn outline" data-goto-receipt="${i}">${e.receipt?"Ver anexo ✓":"Anexar recibo"}</button></td>
   <td data-label="Excluir"><button type="button" class="btn danger" data-del="${i}">Excluir ×</button></td>`;
@@ -393,11 +368,111 @@ async function initializeTravelCloud(){
   const {data,error}=await travelClient.auth.getSession();if(error)throw error;
   travelSession=data.session;
   if(!travelSession){$("travelLogin").style.display="flex";return}
+  setTravelAdminControls(TRAVEL_ADMIN_IDS.has(travelSession.user?.id));
   $("travelLogin").style.display="none";
   await migrateLocalReports();
   await loadCloudReports();
  }catch(error){console.error(error);if(message)message.textContent="Falha ao conectar ao SIGA. Atualize a página e tente novamente."}
 }
+function setTravelAdminControls(isAdmin){
+ const button=$("travelAdminButton");
+ if(button)button.classList.toggle("hidden",!isAdmin);
+ if(!isAdmin){const overlay=$("travelAdminOverlay");if(overlay)overlay.style.display="none";}
+}
+function openTravelAdmin(){
+ if(!TRAVEL_ADMIN_IDS.has(travelSession?.user?.id))return;
+ $("travelAdminOverlay").style.display="flex";
+ loadTravelOnboarding();
+}
+function closeTravelAdmin(){$("travelAdminOverlay").style.display="none"}
+async function loadTravelOnboarding(){
+ const status=$("travelAdminMessage"),root=$("travelAdminMembers");
+ if(!TRAVEL_ADMIN_IDS.has(travelSession?.user?.id)){status.textContent="Acesso restrito aos três administradores.";return}
+ status.textContent="Carregando lista autorizada…";root.replaceChildren();
+ try{
+  const {data,error}=await travelClient.functions.invoke("siga-travel-auth",{body:{action:"list_travel_onboarding"}});
+  if(error||!Array.isArray(data?.members))throw new Error(data?.error||"Não foi possível carregar a lista.");
+  const pending=data.members.filter(member=>member.can_issue_password).length;
+  status.textContent=data.members.length+" viajantes autorizados · "+pending+" sem conta";
+  if(!data.members.length){root.textContent="Nenhum viajante autorizado ativo.";return}
+  data.members.forEach(member=>{
+   const row=document.createElement("div");row.className="travel-admin-row";
+   const textBox=document.createElement("div");
+   const name=document.createElement("b");name.textContent=member.full_name;textBox.appendChild(name);
+   const detail=document.createElement("small");
+   let label="Conta existente";
+   if(member.can_issue_password)label="Sem conta · emitir senha provisória";
+   else if(member.account_status==="locked")label="Conta bloqueada · procure um administrador";
+   else if(member.must_change_password)label="Conta existente · troca de senha pendente";
+   detail.textContent=label;textBox.appendChild(detail);row.appendChild(textBox);
+   if(member.can_issue_password){
+    const button=document.createElement("button");button.type="button";button.className="btn";
+    button.textContent="Gerar senha provisória / 仮パスワード発行";
+    button.addEventListener("click",()=>issueTravelTempCode(member.member_id,member.full_name,button));
+    row.appendChild(button);
+   }
+   root.appendChild(row);
+  });
+ }catch(error){status.textContent=error.message||"Falha ao carregar a lista."}
+}
+async function issueTravelTempCode(memberId,memberName,button){
+ if(!TRAVEL_ADMIN_IDS.has(travelSession?.user?.id))return;
+ button.disabled=true;button.textContent="Gerando…";
+ $("travelAdminMessage").textContent="";
+ try{
+  const {data,error}=await travelClient.functions.invoke("siga-travel-auth",{body:{action:"issue_travel_registration_code",member_id:memberId}});
+  if(error||!data?.temporary_password)throw new Error(data?.error||"Não foi possível gerar a senha provisória.");
+  $("travelTempCodeMember").textContent=memberName;
+  $("travelTempCodeValue").textContent=data.temporary_password;
+  $("travelTempCodeBox").style.display="block";
+  $("travelAdminMessage").textContent="Senha gerada. Ela expira em "+data.expires_in_days+" dias e será invalidada após o cadastro.";
+  await loadTravelOnboarding();
+ }catch(error){$("travelAdminMessage").textContent=error.message||"Falha ao gerar a senha provisória."}
+ finally{button.disabled=false;button.textContent="Gerar senha provisória / 仮パスワード発行"}
+}
+async function copyTravelTempCode(){
+ const value=$("travelTempCodeValue").textContent||"";
+ if(!value)return;
+ try{await navigator.clipboard.writeText(value);$("travelAdminMessage").textContent="Senha copiada. Compartilhe-a diretamente com a pessoa indicada."}
+ catch{$("travelAdminMessage").textContent="Não foi possível copiar automaticamente. Selecione e copie a senha exibida."}
+}
+function showTravelRegistration(){
+ $("travelLogin").style.display="none";$("travelRegistration").style.display="flex";
+ $("travelRegistrationMessage").textContent="";
+}
+function closeTravelRegistration(){
+ $("travelRegistration").style.display="none";$("travelLogin").style.display="flex";
+}
+async function travelRegister(){
+ const code=$("travelRegistrationCode").value.trim();
+ const username=$("travelRegistrationUsername").value.trim().toLowerCase();
+ const password=$("travelRegistrationPassword").value;
+ const confirmPassword=$("travelRegistrationPasswordConfirm").value;
+ const message=$("travelRegistrationMessage"),button=$("travelRegistrationSubmit");
+ message.textContent="";
+ if(!code||!username||!password){message.textContent="Preencha todos os campos.";return}
+ if(password!==confirmPassword){message.textContent="As senhas não coincidem.";return}
+ if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)){message.textContent="O ID deve ter de 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.";return}
+ if(password.length<10||password.length>72){message.textContent="A senha pessoal precisa ter entre 10 e 72 caracteres.";return}
+ button.disabled=true;message.textContent="Validando a senha provisória…";
+ try{
+  const {data,error}=await travelClient.functions.invoke("siga-travel-auth",{body:{action:"register_travel",registration_code:code,username,password}});
+  if(error||!data?.registered)throw new Error(data?.error||"Não foi possível concluir o cadastro.");
+  $("travelRegistration").style.display="none";
+  $("travelRegistrationCode").value="";$("travelRegistrationPassword").value="";$("travelRegistrationPasswordConfirm").value="";
+  if(data.session){
+   const {error:sessionError}=await travelClient.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+   if(sessionError)throw sessionError;
+   travelSession=data.session;setTravelAdminControls(false);$("travelLogin").style.display="none";
+   message.textContent="";await migrateLocalReports();await loadCloudReports();
+  }else{
+   $("travelLogin").style.display="flex";
+   $("travelLoginMessage").textContent="Cadastro concluído. Entre com seu novo ID e senha.";
+  }
+ }catch(error){message.textContent=error.message||"Não foi possível concluir o cadastro. Confira a senha provisória."}
+ finally{button.disabled=false}
+}
+
 async function travelLogin(){
  const username=$("travelLoginUsername").value.trim(),password=$("travelLoginPassword").value,message=$("travelLoginMessage");
  message.textContent="";
@@ -408,8 +483,9 @@ async function travelLogin(){
   const {error:sessionError}=await travelClient.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
   if(sessionError)throw sessionError;
   travelSession=data.session;
-  const adminIds=["09ce87fb-ee13-44a5-9975-b32542169527","2795f0ac-e6fa-4990-a275-b0e28767f5fb","9ecd0144-fb9e-440b-94b1-0248f7be6e2f"];
-  if(!adminIds.includes(data.user?.id)){
+  const isAdmin=TRAVEL_ADMIN_IDS.has(data.user?.id);
+  setTravelAdminControls(isAdmin);
+  if(!isAdmin){
    const {data:allowed,error:allowError}=await travelClient.from("siga_travel_authorized_members").select("member_id").eq("member_id",data.user?.member_id).eq("active",true).maybeSingle();
    if(allowError||!allowed){await travelClient.auth.signOut();travelSession=null;throw new Error("Seu cadastro não está autorizado para acessar as despesas de viagem. / 旅行経費へのアクセス権限がありません。")}
   }
@@ -420,3 +496,4 @@ async function travelLogin(){
 ["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
 $("advance").value="0";syncApplicant();expenses=[blankExpense()];setupSignaturePad();renderInkan();renderRows();renderSaved();initializeTravelCloud();
 </script></body></html>
+
