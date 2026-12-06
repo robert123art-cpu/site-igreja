@@ -46,8 +46,8 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
 <div id="travelLogin" style="display:none;position:fixed;inset:0;z-index:9999;background:#f4f6f3ee;align-items:center;justify-content:center;padding:18px">
   <div style="width:min(420px,100%);background:#fff;border:1px solid #dce4de;border-radius:16px;padding:22px;box-shadow:0 10px 35px #173f3522">
     <h2 style="color:#173f35;margin-top:0">Acesso ao SIGA / SIGAログイン</h2>
-    <p>Entre com o mesmo e-mail e senha usados no SIGA. / SIGAと同じメールアドレスとパスワードでログインしてください。</p>
-    <label>E-mail / メール<input id="travelLoginEmail" type="email" autocomplete="username" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
+    <p>Entre com seu ID de usuário e senha do SIGA. O acesso é exclusivo para viajantes autorizados. / SIGAのユーザーIDとパスワードでログインしてください。</p>
+    <label>ID de usuário / ユーザーID<input id="travelLoginUsername" type="text" autocomplete="username" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
     <label>Senha / パスワード<input id="travelLoginPassword" type="password" autocomplete="current-password" style="display:block;width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd6ce;border-radius:9px"></label>
     <button type="button" class="btn" onclick="travelLogin()">Entrar / ログイン</button>
     <p id="travelLoginMessage" class="help" role="status" aria-live="polite"></p>
@@ -399,14 +399,23 @@ async function initializeTravelCloud(){
  }catch(error){console.error(error);if(message)message.textContent="Falha ao conectar ao SIGA. Atualize a página e tente novamente."}
 }
 async function travelLogin(){
- const email=$("travelLoginEmail").value.trim(),password=$("travelLoginPassword").value,message=$("travelLoginMessage");
+ const username=$("travelLoginUsername").value.trim(),password=$("travelLoginPassword").value,message=$("travelLoginMessage");
  message.textContent="";
- if(!email||!password){message.textContent="Informe o e-mail e a senha.";return}
+ if(!username||!password){message.textContent="Informe o ID e a senha.";return}
  try{
-  const {data,error}=await travelClient.auth.signInWithPassword({email,password});if(error)throw error;
-  travelSession=data.session;$("travelLogin").style.display="none";
+  const {data,error}=await travelClient.functions.invoke("ccj-member-auth",{body:{action:"login",username,password}});
+  if(error||!data?.session)throw new Error(data?.error||"Falha no login");
+  const {error:sessionError}=await travelClient.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+  if(sessionError)throw sessionError;
+  travelSession=data.session;
+  const adminIds=["09ce87fb-ee13-44a5-9975-b32542169527","2795f0ac-e6fa-4990-a275-b0e28767f5fb","9ecd0144-fb9e-440b-94b1-0248f7be6e2f"];
+  if(!adminIds.includes(data.user?.id)){
+   const {data:allowed,error:allowError}=await travelClient.from("siga_travel_authorized_members").select("member_id").eq("member_id",data.user?.member_id).eq("active",true).maybeSingle();
+   if(allowError||!allowed){await travelClient.auth.signOut();travelSession=null;throw new Error("Seu cadastro não está autorizado para acessar as despesas de viagem. / 旅行経費へのアクセス権限がありません。")}
+  }
+  $("travelLogin").style.display="none";
   await migrateLocalReports();await loadCloudReports();
- }catch(error){console.error(error);message.textContent="Não foi possível entrar. Confira o e-mail e a senha do SIGA."}
+ }catch(error){console.error(error);message.textContent=error.message||"Não foi possível entrar. Confira seu ID e senha."}
 }
 ["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
 $("advance").value="0";syncApplicant();expenses=[blankExpense()];setupSignaturePad();renderInkan();renderRows();renderSaved();initializeTravelCloud();
