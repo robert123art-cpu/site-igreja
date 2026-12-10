@@ -193,16 +193,16 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #e1e6e9}
 .section-heading h2{margin:0;color:#5c666d;font-size:17px}
 .section-heading span{color:#87939a;font-size:12px}
-#dashboard .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#dashboard .dashboard-metric{display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid var(--line);border-top:3px solid #5799ba;border-radius:5px;box-shadow:0 2px 8px #18374b0b}
-#dashboard .dashboard-metric:nth-child(2){border-top-color:#34926f}
-#dashboard .dashboard-metric:nth-child(3){border-top-color:#c6655b}
-#dashboard .dashboard-metric:nth-child(4){border-top-color:#7690bd}
+#financialSummary .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#financialSummary .dashboard-metric{display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid var(--line);border-top:3px solid #5799ba;border-radius:5px;box-shadow:0 2px 8px #18374b0b}
+#financialSummary .dashboard-metric:nth-child(2){border-top-color:#34926f}
+#financialSummary .dashboard-metric:nth-child(3){border-top-color:#c6655b}
+#financialSummary .dashboard-metric:nth-child(4){border-top-color:#7690bd}
 .metric-icon{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:#e6f2f7;color:#347f9f;font-size:20px;font-weight:700}
 .metric-icon.metric-green{background:#e7f4ed;color:#32835f}.metric-icon.metric-red{background:#faecea;color:#b85149}.metric-icon.metric-blue{background:#edf0f8;color:#637dac}
-#dashboard .dashboard-metric .value{font-size:21px;margin-top:4px}
-#dashboard .dashboard-metric .label{font-size:12px}
-#dashboard .dashboard-metric .sub{font-size:11px}
+#financialSummary .dashboard-metric .value{font-size:21px;margin-top:4px}
+#financialSummary .dashboard-metric .label{font-size:12px}
+#financialSummary .dashboard-metric .sub{font-size:11px}
 .dashboard-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:17px;align-items:start}
 .dashboard-panel{min-width:0;padding:15px;border-radius:5px;box-shadow:0 2px 8px #18374b0b}
 .dashboard-panel-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
@@ -220,7 +220,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 #dashboard th{background:#f4f7f8;color:#68757c}
 .panel{border-radius:5px;box-shadow:0 2px 9px #19364b0c}
 .btn.primary{background:#367fa2}
-@media(max-width:1250px){#dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top-organization{display:none}}
+@media(max-width:1250px){#financialSummary .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top-organization{display:none}}
 @media(max-width:1050px){.top-context-item{padding:0 10px;min-width:125px}.top-context-item b{max-width:145px}.user-info strong{max-width:150px}}
 @media(max-width:900px){
  aside#side{transform:translateX(-100%);transition:transform .2s ease;z-index:15}
@@ -236,7 +236,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
  .dashboard-columns{grid-template-columns:1fr}
 }
 @media(max-width:600px){
- #dashboard .cards{grid-template-columns:1fr}
+ #financialSummary .cards{grid-template-columns:1fr}
  #dashboard .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
  #dashboard .quick button{min-height:95px}
  .breadcrumb-environment{display:none}
@@ -259,6 +259,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <button onclick="go('members',this)">👥 Membros / メンバー</button>
 <button onclick="go('attendance',this)">📝 Reuniões / Presença・会議 / 出席</button>
 <div class="nav-group-label">Financeiro / 財務</div>
+<button onclick="go('financialSummary',this)">📊 Resumo financeiro / 財務概要</button>
 <button onclick="go('finance',this)">💰 Financeiro / 財務</button>
 <button onclick="go('bank',this)">🏦 Contas Bancárias / 銀行口座</button>
 <div class="nav-group-label">Organização / 組織</div>
@@ -285,15 +286,6 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div id="dashboard" class="module">
 <div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Área de Trabalho / ダッシュボード</strong></div><span class="breadcrumb-environment">SIGA · Sistema Integrado de Gestão Administrativa</span></div>
 <div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Painel administrativo / 管理ダッシュボード</strong><div>Central de gestão da organização. Use o menu lateral para acessar os módulos do SIGA. / 組織管理のホームです。左側のメニューから各機能にアクセスできます。</div></div></div>
-<div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Indicadores financeiros / 財務指標</strong><div>Entradas e saídas consideram o mês atual; o saldo inclui saldos iniciais e movimentações registradas. / 入出金は今月分、残高は初期残高と登録済み取引を反映します。</div></div></div>
-<div class="workspace-month"><h1 id="dashboardMonthPt">Mês atual / 今月</h1><div id="dashboardMonthJa">現在の期間</div></div>
-<div class="section-heading"><h2>Resumo financeiro / 財務概要</h2><span>Atualizado automaticamente / 自動更新</span></div>
-<div class="cards">
-<div class="card dashboard-metric"><div class="metric-icon">¥</div><div><div class="label">Saldo atual / 現在残高</div><div class="value ok">¥ 1.250.000</div><div class="sub">Caixa + bancos / 現金＋銀行</div></div></div>
-<div class="card dashboard-metric"><div class="metric-icon metric-green">↙</div><div><div class="label">Entradas do mês / 今月の入金</div><div class="value ok">¥ 480.000</div><div class="sub">Entradas registradas / 登録済み入金</div></div></div>
-<div class="card dashboard-metric"><div class="metric-icon metric-red">↗</div><div><div class="label">Despesas do mês / 今月の支出</div><div class="value bad">¥ 315.000</div><div class="sub">Saídas registradas / 登録済み出金</div></div></div>
-<div class="card dashboard-metric"><div class="metric-icon metric-blue">＝</div><div><div class="label">Resultado do mês / 今月の収支</div><div class="value ok">¥ 165.000</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div></div>
-</div>
 <div class="dashboard-columns">
 <div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Acessos rápidos / クイックアクセス</h2><p>Abra uma área do sistema / システムの機能を開く</p></div><span class="badge">6 módulos</span></div><div class="quick">
 <button type="button" onclick="go('finance')"><span class="quick-icon">💰</span><b>Financeiro / 財務</b><small>Livro caixa e lançamentos</small></button>
@@ -305,7 +297,21 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 </div></div>
 <div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Últimas movimentações / 最近の取引</h2><p>Movimentações financeiras registradas / 登録済みの取引</p></div><span class="badge">10 mais recentes</span></div><div class="tablewrap"><table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr><tr><td colspan="5" class="small-note">Carregando movimentações… / 読み込み中…</td></tr></table></div></div>
 </div>
-</div><div id="members" class="module hidden">
+</div>
+<div id="financialSummary" class="module hidden">
+<div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Resumo financeiro / 財務概要</strong></div><span class="breadcrumb-environment">SIGA · Sistema Integrado de Gestão Administrativa</span></div>
+<div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Indicadores financeiros / 財務指標</strong><div>Entradas e saídas consideram o mês atual; o saldo inclui saldos iniciais e movimentações registradas. / 入出金は今月分、残高は初期残高と登録済み取引を反映します。</div></div></div>
+<div class="workspace-month"><h1 id="dashboardMonthPt">Mês atual / 今月</h1><div id="dashboardMonthJa">現在の期間</div></div>
+<div class="section-heading"><h2>Resumo financeiro / 財務概要</h2><span>Atualizado automaticamente / 自動更新</span></div>
+<div class="cards">
+<div class="card dashboard-metric"><div class="metric-icon">¥</div><div><div class="label">Saldo atual / 現在残高</div><div class="value ok">¥ 1.250.000</div><div class="sub">Caixa + bancos / 現金＋銀行</div></div></div>
+<div class="card dashboard-metric"><div class="metric-icon metric-green">↙</div><div><div class="label">Entradas do mês / 今月の入金</div><div class="value ok">¥ 480.000</div><div class="sub">Entradas registradas / 登録済み入金</div></div></div>
+<div class="card dashboard-metric"><div class="metric-icon metric-red">↗</div><div><div class="label">Despesas do mês / 今月の支出</div><div class="value bad">¥ 315.000</div><div class="sub">Saídas registradas / 登録済み出金</div></div></div>
+<div class="card dashboard-metric"><div class="metric-icon metric-blue">＝</div><div><div class="label">Resultado do mês / 今月の収支</div><div class="value ok">¥ 165.000</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div></div>
+</div>
+
+</div>
+<div id="members" class="module hidden">
 <div class="title"><div><h1>👥 Membros / メンバー</h1><p>Cadastro, situação, cargo e histórico dos membros</p></div><button class="primary" onclick="openMemberForm()">＋ Novo membro</button></div>
 <div class="grid2">
 <div class="panel"><h2>Cadastro do membro / メンバー登録</h2><form id="memberForm" onsubmit="saveMember(event)"><input type="hidden" id="memberId"><div class="formgrid">
@@ -623,12 +629,13 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
   if(id==='settings'&&typeof loadSettings==='function')loadSettings();
   if(id==='units')loadUnits();
   if(id==='members'){applyMemberPermissions();loadMembers();}
+  if(id==='financialSummary'&&typeof loadLiveDashboard==='function')setTimeout(loadLiveDashboard,0);
   if(id==='assets')loadFixedAssets();
   if(id==='admin'&&admin)renderUsers();
   return false;
  }catch(e){console.error(e);return false}
 }
-function updateDashboardMonth(){const now=new Date(),pt=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(' de ','/'),ptLabel=pt.charAt(0).toLocaleUpperCase('pt-BR')+pt.slice(1),ja=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long'}),header=document.getElementById('headerMonth'),title=document.getElementById('dashboardMonthPt'),jaTitle=document.getElementById('dashboardMonthJa');if(header)header.textContent=String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();if(title)title.textContent=ptLabel;if(jaTitle)jaTitle.textContent=ja}document.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('#dashboard .cards .value').forEach((el,i)=>{el.dataset.amount=[1250000,480000,315000,165000][i]});applySettings();updateDashboardMonth();await requireSession()});
+function updateDashboardMonth(){const now=new Date(),pt=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(' de ','/'),ptLabel=pt.charAt(0).toLocaleUpperCase('pt-BR')+pt.slice(1),ja=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long'}),header=document.getElementById('headerMonth'),title=document.getElementById('dashboardMonthPt'),jaTitle=document.getElementById('dashboardMonthJa');if(header)header.textContent=String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();if(title)title.textContent=ptLabel;if(jaTitle)jaTitle.textContent=ja}document.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('#financialSummary .cards .value').forEach((el,i)=>{el.dataset.amount=[1250000,480000,315000,165000][i]});applySettings();updateDashboardMonth();await requireSession()});
 const SUPABASE_URL='https://uoapmjwdwtpltnxvmniy.supabase.co';
 const SUPABASE_KEY='sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D';
 const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
@@ -1763,7 +1770,7 @@ function printFinance(){const meta=document.getElementById('financePrintMeta');i
       });
       const balance=opening+entriesAll-expensesAll;
       const result=entries-expenses;
-      const vals=document.querySelectorAll('#dashboard .cards .value');
+      const vals=document.querySelectorAll('#financialSummary .cards .value');
       if(vals.length>=4){
         vals[0].dataset.amount=balance; vals[0].textContent=money(balance);
         vals[1].dataset.amount=entries; vals[1].textContent=money(entries);
