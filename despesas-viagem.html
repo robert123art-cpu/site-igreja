@@ -314,22 +314,49 @@ function renderReceipts(){
  if(!expenses.length)box.textContent="Adicione uma despesa para anexar recibos.";
 }
 function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k==="returnDate"||k==="issued"?dateKanji($(k).value):$(k).value);return {id:currentId||crypto.randomUUID(),updated:new Date().toISOString(),data,expenses:expenses.map(e=>({...e,date:dateKanji(e.date)})),signatureData,inkanName}}
-function fill(r){currentId=r.id;fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];signatureData=r.signatureData||"";inkanName=r.inkanName||"";$("inkanName").value=inkanName;if(inkanName.trim())storeTravelerInkan();else loadTravelerInkan();renderInkan();restoreSignature();renderRows();updateTotals()}
+function fill(r){currentId=r.id;$("save").textContent="Salvar correção / 修正を保存";fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];signatureData=r.signatureData||"";inkanName=r.inkanName||"";$("inkanName").value=inkanName;if(inkanName.trim())storeTravelerInkan();else loadTravelerInkan();renderInkan();restoreSignature();renderRows();updateTotals()}
 async function saveCloud(){
  if(!travelSession){alert("Entre no SIGA antes de salvar.");return}
  const r=collect();
- const row={id:r.id,user_id:travelSession.user.id,traveler_name:String(r.data?.name||""),departure_date:dateISO(r.data?.departure)||null,destination:String(r.data?.destination||""),report:r,updated_at:r.updated};
- const {error}=await travelClient.from("siga_travel_expense_reports").upsert(row);
- if(error){console.error(error);alert("Não foi possível salvar na conta SIGA. Verifique a conexão e tente novamente.");return}
+ const reportFields={traveler_name:String(r.data?.name||""),departure_date:dateISO(r.data?.departure)||null,destination:String(r.data?.destination||""),report:r,updated_at:r.updated};
+ let savedUserId=travelSession.user.id,result;
+ try{
+  if(currentId){
+   result=await travelClient.from("siga_travel_expense_reports").update(reportFields).eq("id",r.id).select("id,user_id").maybeSingle();
+   if(result.error)throw result.error;
+   if(!result.data)throw new Error("Este relatório foi removido ou sua conta não pode alterá-lo. Atualize a lista antes de continuar.");
+   savedUserId=result.data.user_id||savedUserId;
+  }else{
+   result=await travelClient.from("siga_travel_expense_reports").insert({...reportFields,id:r.id,user_id:savedUserId}).select("id,user_id").single();
+   if(result.error)throw result.error;
+   savedUserId=result.data?.user_id||savedUserId;
+  }
+ }catch(error){console.error(error);alert(error.message||"Não foi possível salvar na conta SIGA. Verifique a conexão e tente novamente.");return}
  currentId=r.id;
- const i=reports.findIndex(x=>x.id===r.id);if(i>=0)reports[i]=r;else reports.unshift(r);
+ const savedReport={...r,user_id:savedUserId};
+ const i=reports.findIndex(x=>x.id===r.id);if(i>=0)reports[i]=savedReport;else reports.unshift(savedReport);
  renderSaved();renderTravelerSummary();
  alert("Relatório salvo na sua conta SIGA. Ele ficará disponível no iPhone e no notebook. / SIGAアカウントに保存しました。");
+}
+async function deleteSavedTravelReport(report,button){
+ if(!travelSession){alert("Entre no SIGA antes de excluir.");return}
+ const name=String(report.data?.name||"viajante"),destination=String(report.data?.destination||"sem destino");
+ if(!window.confirm(`Excluir o relatório de ${name} — ${destination}? Esta ação não pode ser desfeita. / ${name}さんのレポート（${destination}）を削除しますか？この操作は取り消せません。`))return;
+ if(button)button.disabled=true;
+ try{
+  const {data,error}=await travelClient.from("siga_travel_expense_reports").delete().eq("id",report.id).select("id").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("O relatório não foi encontrado ou sua conta não tem permissão para excluí-lo. / レポートが見つからないか、削除権限がありません。");
+  reports=reports.filter(item=>String(item.id)!==String(report.id));
+  renderSaved();renderTravelerSummary();
+  alert("Relatório excluído. / レポートを削除しました。");
+ }catch(error){console.error(error);alert(error.message||"Não foi possível excluir o relatório. Verifique a conexão e suas permissões.")}
+ finally{if(button?.isConnected)button.disabled=false}
 }
 function renderSaved(){
  const box=$("savedReports");box.innerHTML="";
  if(!reports.length){box.textContent="Nenhum relatório salvo na conta SIGA / SIGAアカウントに保存済みレポートはありません";return}
- reports.forEach(r=>{const total=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0),line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #dce4de";line.innerHTML=`<div><b>${esc(r.data?.name||"Sem nome")}</b><div class="help">${esc(r.data?.destination||"Sem destino")} · ${new Date(r.updated).toLocaleDateString("ja-JP")}</div></div><b>${yen(total)}</b><div class="actions" style="margin:0"><button class="btn outline open-report">Abrir</button><button class="btn pdf-report">PDF / 印刷</button></div>`;line.querySelector(".open-report").onclick=()=>{fill(r);showTab("form")};line.querySelector(".pdf-report").onclick=()=>{fill(r);showTab("form");setTimeout(()=>window.print(),350)};box.appendChild(line)})
+ reports.forEach(r=>{const total=(r.expenses||[]).reduce((a,e)=>a+parseMoney(e.amount),0),line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #dce4de";line.innerHTML=`<div><b>${esc(r.data?.name||"Sem nome")}</b><div class="help">${esc(r.data?.destination||"Sem destino")} · ${new Date(r.updated).toLocaleDateString("ja-JP")}</div></div><b>${yen(total)}</b><div class="actions" style="margin:0"><button type="button" class="btn outline edit-report">Corrigir / 修正</button><button type="button" class="btn pdf-report">PDF / 印刷</button><button type="button" class="btn danger delete-report">Excluir / 削除</button></div>`;line.querySelector(".edit-report").onclick=()=>{fill(r);showTab("form")};line.querySelector(".pdf-report").onclick=()=>{fill(r);showTab("form");setTimeout(()=>window.print(),350)};line.querySelector(".delete-report").onclick=event=>deleteSavedTravelReport(r,event.currentTarget);box.appendChild(line)})
 }
 function renderSummary(){
  const sums={};expenses.forEach(e=>sums[e.category]=(sums[e.category]||0)+parseMoney(e.amount));$("categorySummary").innerHTML="";
@@ -379,7 +406,7 @@ $("print").addEventListener("click",()=>{try{window.print()}catch(e){alert("A im
 $("new").addEventListener("click",()=>{
  if(!confirm("Começar novo relatório? Salve o atual antes, se quiser mantê-lo."))return;
  fields.forEach(k=>$(k).value=k==="issued"?dateISO(todayKanji):k==="advance"?"0":"");
- expenses=[blankExpense()];currentId=null;signatureData="";clearSignaturePad();loadTravelerInkan();renderRows();updateTotals();showTab("form");
+ expenses=[blankExpense()];currentId=null;$("save").textContent="Salvar lançamento / 保存";signatureData="";clearSignaturePad();loadTravelerInkan();renderRows();updateTotals();showTab("form");
 });
 $("export").addEventListener("click",()=>{
  const b=new Blob([JSON.stringify(reports,null,2)],{type:"application/json"});
@@ -405,7 +432,7 @@ $("import").onchange=async ev=>{
 async function loadCloudReports(){
  const {data,error}=await travelClient.from("siga_travel_expense_reports").select("*").order("updated_at",{ascending:false});
  if(error)throw error;
- reports=(data||[]).map(row=>({...row.report,id:row.id,updated:row.updated_at}));
+ reports=(data||[]).map(row=>({...row.report,id:row.id,user_id:row.user_id,updated:row.updated_at}));
  renderSaved();renderTravelerSummary();
 }
 async function migrateLocalReports(){
