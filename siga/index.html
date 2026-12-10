@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIGA — Sistema Integrado de Gestão Administrativa</title>
+<title>SIGA-JP — Sistema Integrado de Gestão Administrativa</title>
 <style>button,input,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{cursor:pointer;min-height:40px}.mobile{min-width:44px;min-height:44px}.actions button,.quick button{min-height:44px}
 :root{--nav:#123b57;--nav2:#1d587d;--bg:#f4f6f8;--card:#fff;--txt:#17212b;--muted:#687481;--line:#e2e7ec;--ok:#138a57;--bad:#c0392b}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--txt)}
@@ -203,7 +203,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 #financialSummary .dashboard-metric .value{font-size:21px;margin-top:4px}
 #financialSummary .dashboard-metric .label{font-size:12px}
 #financialSummary .dashboard-metric .sub{font-size:11px}
-.dashboard-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:17px;align-items:start}
+.dashboard-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:17px;align-items:start}.dashboard-home-columns,.financial-summary-transactions{grid-template-columns:minmax(0,1fr)}
 .dashboard-panel{min-width:0;padding:15px;border-radius:5px;box-shadow:0 2px 8px #18374b0b}
 .dashboard-panel-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
 .dashboard-panel-title h2{margin:0 0 4px;color:#58717f;font-size:17px}
@@ -215,9 +215,9 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 #dashboard .quick button b{margin-top:8px;color:#4e5f68;font-size:13px}
 #dashboard .quick button small{display:block;margin-top:3px;font-size:11px;line-height:1.4}
 #dashboard .quick-icon{font-size:18px}
-#dashboard .tablewrap{overflow:auto}
-#dashboard table{min-width:580px}
-#dashboard th{background:#f4f7f8;color:#68757c}
+#financialSummary .tablewrap{overflow:auto}
+#financialSummary table{min-width:580px}
+#financialSummary th{background:#f4f7f8;color:#68757c}
 .panel{border-radius:5px;box-shadow:0 2px 9px #19364b0c}
 .btn.primary{background:#367fa2}
 @media(max-width:1250px){#financialSummary .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top-organization{display:none}}
@@ -274,7 +274,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 </aside>
 <main>
 <header class="top">
-<div class="top-brand"><button class="mobile" type="button" aria-label="Abrir menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button><span class="brand-mark">›</span><strong>SIGA</strong></div>
+<div class="top-brand"><button class="mobile" type="button" aria-label="Abrir menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button><span class="brand-mark">›</span><strong>SIGA-JP</strong></div>
 <div class="top-context">
 <div class="top-context-item top-period"><span class="top-context-icon">▦</span><div><small>Mês de trabalho / 作業月</small><b id="headerMonth">--/----</b></div></div>
 <div class="top-context-item top-organization"><span class="top-context-icon">🏛</span><div><small>Organização / 組織</small><b id="topOrganization">Minha Organização / Igreja</b></div></div>
@@ -284,9 +284,9 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 </header>
 <section class="content">
 <div id="dashboard" class="module">
-<div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Área de Trabalho / ダッシュボード</strong></div><span class="breadcrumb-environment">SIGA · Sistema Integrado de Gestão Administrativa</span></div>
+<div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Área de Trabalho / ダッシュボード</strong></div><span class="breadcrumb-environment">SIGA-JP · Sistema Integrado de Gestão Administrativa</span></div>
 <div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Painel administrativo / 管理ダッシュボード</strong><div>Central de gestão da organização. Use o menu lateral para acessar os módulos do SIGA. / 組織管理のホームです。左側のメニューから各機能にアクセスできます。</div></div></div>
-<div class="dashboard-columns">
+<div class="dashboard-columns dashboard-home-columns">
 <div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Acessos rápidos / クイックアクセス</h2><p>Abra uma área do sistema / システムの機能を開く</p></div><span class="badge">6 módulos</span></div><div class="quick">
 <button type="button" onclick="go('finance')"><span class="quick-icon">💰</span><b>Financeiro / 財務</b><small>Livro caixa e lançamentos</small></button>
 <button type="button" onclick="go('members')"><span class="quick-icon">👥</span><b>Membros / メンバー</b><small>Consultar cadastros</small></button>
@@ -295,11 +295,11 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <button type="button" onclick="go('assets')"><span class="quick-icon">🏛️</span><b>Patrimônio / 資産</b><small>Consultar inventário</small></button>
 <button type="button" onclick="go('reports')"><span class="quick-icon">📄</span><b>Documentos / Relatórios</b><small>Consultar e imprimir</small></button>
 </div></div>
-<div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Últimas movimentações / 最近の取引</h2><p>Movimentações financeiras registradas / 登録済みの取引</p></div><span class="badge">10 mais recentes</span></div><div class="tablewrap"><table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr><tr><td colspan="5" class="small-note">Carregando movimentações… / 読み込み中…</td></tr></table></div></div>
+
 </div>
 </div>
 <div id="financialSummary" class="module hidden">
-<div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Resumo financeiro / 財務概要</strong></div><span class="breadcrumb-environment">SIGA · Sistema Integrado de Gestão Administrativa</span></div>
+<div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Resumo financeiro / 財務概要</strong></div><span class="breadcrumb-environment">SIGA-JP · Sistema Integrado de Gestão Administrativa</span></div>
 <div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Indicadores financeiros / 財務指標</strong><div>Entradas e saídas consideram o mês atual; o saldo inclui saldos iniciais e movimentações registradas. / 入出金は今月分、残高は初期残高と登録済み取引を反映します。</div></div></div>
 <div class="workspace-month"><h1 id="dashboardMonthPt">Mês atual / 今月</h1><div id="dashboardMonthJa">現在の期間</div></div>
 <div class="section-heading"><h2>Resumo financeiro / 財務概要</h2><span>Atualizado automaticamente / 自動更新</span></div>
@@ -310,6 +310,9 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="card dashboard-metric"><div class="metric-icon metric-blue">＝</div><div><div class="label">Resultado do mês / 今月の収支</div><div class="value ok">¥ 165.000</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div></div>
 </div>
 
+<div class="dashboard-columns financial-summary-transactions">
+<div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Últimas movimentações / 最近の取引</h2><p>Movimentações financeiras registradas / 登録済みの取引</p></div><span class="badge">10 mais recentes</span></div><div class="tablewrap"><table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr><tr><td colspan="5" class="small-note">Carregando movimentações… / 読み込み中…</td></tr></table></div></div>
+</div>
 </div>
 <div id="members" class="module hidden">
 <div class="title"><div><h1>👥 Membros / メンバー</h1><p>Cadastro, situação, cargo e histórico dos membros</p></div><button class="primary" onclick="openMemberForm()">＋ Novo membro</button></div>
@@ -1778,8 +1781,8 @@ function printFinance(){const meta=document.getElementById('financePrintMeta');i
         vals[3].dataset.amount=result; vals[3].textContent=money(result);
         vals[3].classList.toggle('ok',result>=0); vals[3].classList.toggle('bad',result<0);
       }
-      const dash=document.getElementById('dashboard');
-      const table=dash?.querySelector('table');
+      const summary=document.getElementById('financialSummary');
+      const table=summary?.querySelector('table');
       if(table){
         const latest=rows.slice(0,10);
         table.innerHTML='<tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr>'+latest.map(r=>{
