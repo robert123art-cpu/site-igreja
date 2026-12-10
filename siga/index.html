@@ -146,58 +146,166 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;
 .reports-grid .report-card .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
 .reports-grid .report-card .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 @media(max-width:760px){.reports-grid{grid-template-columns:1fr}}
+</style><style id="siga-home-redesign">
+:root{--nav:#edf1f3;--nav2:#e6f2f8;--bg:#f5f7f8;--card:#fff;--txt:#48525a;--muted:#73808a;--line:#d9e0e4;--ok:#27865c;--bad:#bb4b43}
+body{background:var(--bg);color:var(--txt)}
+aside#side{inset:70px auto 0 0;width:245px;background:#f8f9fa;color:#59636a;border-right:1px solid #d9e0e4;padding:16px 0 18px;overflow-y:auto;z-index:8}
+#side .brand{display:none}
+.sidebar-caption{padding:7px 17px 10px;color:#89939a;font-size:11px;font-weight:700;letter-spacing:.07em}
+#side nav{margin:0}
+#side nav .nav-group-label{padding:13px 18px 5px;color:#9aa3a9;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+#side nav button{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;border:0;border-left:4px solid transparent;background:transparent;color:#606a70;text-align:left;padding:10px 14px 10px 15px;margin:1px 0;border-radius:0;font-size:14px;line-height:1.35}
+#side nav button:hover{background:#f0f5f7;color:#267da8}
+#side nav button.active{background:#e7f2f7;border-left-color:#3f93bd;color:#287fa9;font-weight:700;padding-left:15px}
+main{margin-left:245px;padding-top:70px;min-height:100vh}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;height:70px;padding:0;background:#4b95bb;border:0;box-shadow:0 1px 3px #20384724;display:flex;align-items:stretch;justify-content:flex-start}
+.top-brand{width:245px;min-width:245px;display:flex;align-items:center;gap:3px;padding:0 24px;color:#fff;background:#4b95bb}
+.top-brand .brand-mark{font-size:43px;line-height:1;color:#b5d9e9;font-weight:300;margin-top:-3px}
+.top-brand strong{font-size:29px;letter-spacing:.02em;color:#fff}
+.top-context{display:flex;align-items:stretch;min-width:0}
+.top-context-item{display:flex;align-items:center;gap:10px;padding:0 16px;color:#fff;min-width:155px}
+.top-context-item small{display:block;color:#e5f1f7;font-size:11px;margin-bottom:2px}
+.top-context-item b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.top-context-icon{font-size:20px;color:#fff;opacity:.95}
+.top-period{background:#2f6f8c}
+.top-organization{background:#258367;max-width:275px}
+.top-currency{background:#347fa2}
+.user{margin-left:auto;display:flex;align-items:stretch;gap:0;min-width:0;background:#63a9cc;color:#fff}
+.user-info{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 14px}
+.user-info small{font-size:11px;color:#e7f4fa}
+.user-info strong{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.avatar{width:43px;height:43px;align-self:center;margin:0 12px 0 0;border-radius:50%;background:#ffffff32;color:#fff;display:grid;place-items:center;font-weight:700}
+.top-logout{min-height:70px;padding:0 16px;border:0;background:#b8483b;color:#fff;font:inherit;font-weight:700;display:flex;align-items:center;gap:7px}
+.top-logout:hover{background:#a83e33}
+.mobile{display:none}
+.content{padding:18px 24px 28px}
+.workspace-breadcrumb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -24px 20px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);min-height:50px}
+.breadcrumb-title{display:flex;align-items:center;gap:9px;color:#555f65}
+.breadcrumb-home{color:#397fa2;font-size:24px;font-weight:700}
+.breadcrumb-title strong{font-size:16px}
+.breadcrumb-environment{color:#829098;font-size:12px}
+.dashboard-banner{display:flex;align-items:flex-start;gap:11px;margin:0 0 10px;padding:11px 13px;background:#d9edf7;border:1px solid #c1e0ee;border-radius:4px;color:#397b98;font-size:13px;line-height:1.55}
+.dashboard-banner strong{font-size:14px}
+.dashboard-info-icon{width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:#4a93b6;color:#fff;text-align:center;line-height:21px;font-weight:700}
+.workspace-month{text-align:center;margin:20px 0 15px;padding:2px 0 15px;border-bottom:1px solid var(--line)}
+.workspace-month h1{margin:0;color:#4d9aca;font-size:30px;font-weight:300}
+.workspace-month div{margin-top:2px;color:#8a969d;font-size:12px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #e1e6e9}
+.section-heading h2{margin:0;color:#5c666d;font-size:17px}
+.section-heading span{color:#87939a;font-size:12px}
+#dashboard .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#dashboard .dashboard-metric{display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid var(--line);border-top:3px solid #5799ba;border-radius:5px;box-shadow:0 2px 8px #18374b0b}
+#dashboard .dashboard-metric:nth-child(2){border-top-color:#34926f}
+#dashboard .dashboard-metric:nth-child(3){border-top-color:#c6655b}
+#dashboard .dashboard-metric:nth-child(4){border-top-color:#7690bd}
+.metric-icon{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:#e6f2f7;color:#347f9f;font-size:20px;font-weight:700}
+.metric-icon.metric-green{background:#e7f4ed;color:#32835f}.metric-icon.metric-red{background:#faecea;color:#b85149}.metric-icon.metric-blue{background:#edf0f8;color:#637dac}
+#dashboard .dashboard-metric .value{font-size:21px;margin-top:4px}
+#dashboard .dashboard-metric .label{font-size:12px}
+#dashboard .dashboard-metric .sub{font-size:11px}
+.dashboard-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:17px;align-items:start}
+.dashboard-panel{min-width:0;padding:15px;border-radius:5px;box-shadow:0 2px 8px #18374b0b}
+.dashboard-panel-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.dashboard-panel-title h2{margin:0 0 4px;color:#58717f;font-size:17px}
+.dashboard-panel-title p{margin:0;color:#87939a;font-size:12px}
+.dashboard-panel-title .badge{white-space:nowrap}
+#dashboard .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#dashboard .quick button{position:relative;min-height:106px;border:1px solid #e0e6e9;border-radius:5px;background:#fbfcfc;padding:11px;text-align:left;transition:background .15s,border-color .15s}
+#dashboard .quick button:hover{background:#f0f7fa;border-color:#b8d6e4}
+#dashboard .quick button b{margin-top:8px;color:#4e5f68;font-size:13px}
+#dashboard .quick button small{display:block;margin-top:3px;font-size:11px;line-height:1.4}
+#dashboard .quick-icon{font-size:18px}
+#dashboard .tablewrap{overflow:auto}
+#dashboard table{min-width:580px}
+#dashboard th{background:#f4f7f8;color:#68757c}
+.panel{border-radius:5px;box-shadow:0 2px 9px #19364b0c}
+.btn.primary{background:#367fa2}
+@media(max-width:1250px){#dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top-organization{display:none}}
+@media(max-width:1050px){.top-context-item{padding:0 10px;min-width:125px}.top-context-item b{max-width:145px}.user-info strong{max-width:150px}}
+@media(max-width:900px){
+ aside#side{transform:translateX(-100%);transition:transform .2s ease;z-index:15}
+ aside#side.open{transform:translateX(0)}
+ main{margin-left:0;padding-top:70px}
+ .top-brand{width:auto;min-width:0;padding:0 14px}
+ .top-brand .mobile{display:block;min-width:44px;min-height:44px;margin-right:4px;border:0;background:transparent;color:#fff;font-size:22px}
+ .top-context{display:none}
+ .user-info{display:none}
+ .user{margin-left:auto}
+ .content{padding:16px}
+ .workspace-breadcrumb{margin:-16px -16px 18px;padding:11px 16px}
+ .dashboard-columns{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ #dashboard .cards{grid-template-columns:1fr}
+ #dashboard .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard .quick button{min-height:95px}
+ .breadcrumb-environment{display:none}
+ .workspace-month h1{font-size:25px}
+ .dashboard-banner{font-size:12px;padding:10px}
+ .top-logout{padding:0 10px;min-width:48px}
+ .top-logout .logout-label{display:none}
+ .avatar{margin-right:8px}
+}
+@media(max-width:390px){#dashboard .quick{grid-template-columns:1fr}}
+@media print{main{padding-top:0!important}}
 </style></head>
 <body>
 
 <aside id="side">
-<div class="brand"><b>SIGA</b><small>Sistema Integrado de Gestão Administrativa / 統合管理システム</small></div>
+<div class="sidebar-caption">MENU PRINCIPAL / メインメニュー</div>
 <nav>
-<button class="active" onclick="go('dashboard',this)">🏠 Painel / ダッシュボード</button>
+<button class="active" onclick="go('dashboard',this)">🏠 Área de Trabalho / ダッシュボード</button>
+<div class="nav-group-label">Pessoas / 人々</div>
 <button onclick="go('members',this)">👥 Membros / メンバー</button>
 <button onclick="go('attendance',this)">📝 Reuniões / Presença・会議 / 出席</button>
+<div class="nav-group-label">Financeiro / 財務</div>
 <button onclick="go('finance',this)">💰 Financeiro / 財務</button>
 <button onclick="go('bank',this)">🏦 Contas Bancárias / 銀行口座</button>
+<div class="nav-group-label">Organização / 組織</div>
 <button onclick="go('assets',this)">🏛️ Patrimônio / 資産</button>
 <button onclick="go('agenda',this)">📅 Agenda / 予定</button>
 <button onclick="go('reports',this)">📄 Documentos / Relatórios・文書 / レポート</button>
+<div class="nav-group-label">Sistema / システム</div>
 <button onclick="go('settings',this)">⚙️ Configurações / 設定</button>
 <button onclick="go('admin',this)">🔐 Administração / 管理</button>
 <button id="unitsNav" class="hidden" onclick="go('units',this)">🏢 Unidades / 拠点</button>
 </nav>
 </aside>
 <main>
-<header class="top"><div style="display:flex;align-items:center;gap:10px"><button class="mobile" onclick="document.getElementById('side').classList.toggle('open')">☰</button><div class="org">Minha Organização / Igreja・所属組織 / 教会<small>Japão • Moeda oficial: ¥ JPY / 日本 • 基準通貨: ¥ JPY</small></div></div><div class="user">Administrador / 管理者 <div class="avatar">AD</div></div></header>
+<header class="top">
+<div class="top-brand"><button class="mobile" type="button" aria-label="Abrir menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button><span class="brand-mark">›</span><strong>SIGA</strong></div>
+<div class="top-context">
+<div class="top-context-item top-period"><span class="top-context-icon">▦</span><div><small>Mês de trabalho / 作業月</small><b id="headerMonth">--/----</b></div></div>
+<div class="top-context-item top-organization"><span class="top-context-icon">🏛</span><div><small>Organização / 組織</small><b id="topOrganization">Minha Organização / Igreja</b></div></div>
+<div class="top-context-item top-currency"><span class="top-context-icon">¥</span><div><small>Moeda oficial / 通貨</small><b id="topCurrency">¥ JPY · Japão</b></div></div>
+</div>
+<div class="user"><div class="user-info"><small>Bem-vindo / ようこそ</small><strong>Aguardando sessão / ログイン待ち</strong></div><div class="avatar">AD</div></div>
+</header>
 <section class="content">
 <div id="dashboard" class="module">
-<div class="title"><div><h1>Painel Administrativo / 管理ダッシュボード</h1><p>Visão geral da organização / 組織の概要</p></div><div class="currency">🇯🇵 ¥ JPY — Japão / 日本</div></div>
+<div class="workspace-breadcrumb"><div class="breadcrumb-title"><span class="breadcrumb-home">⌂</span><strong>Área de Trabalho / ダッシュボード</strong></div><span class="breadcrumb-environment">SIGA · Sistema Integrado de Gestão Administrativa</span></div>
+<div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Painel administrativo / 管理ダッシュボード</strong><div>Central de gestão da organização. Use o menu lateral para acessar os módulos do SIGA. / 組織管理のホームです。左側のメニューから各機能にアクセスできます。</div></div></div>
+<div class="dashboard-banner"><span class="dashboard-info-icon">i</span><div><strong>Indicadores financeiros / 財務指標</strong><div>Entradas e saídas consideram o mês atual; o saldo inclui saldos iniciais e movimentações registradas. / 入出金は今月分、残高は初期残高と登録済み取引を反映します。</div></div></div>
+<div class="workspace-month"><h1 id="dashboardMonthPt">Mês atual / 今月</h1><div id="dashboardMonthJa">現在の期間</div></div>
+<div class="section-heading"><h2>Resumo financeiro / 財務概要</h2><span>Atualizado automaticamente / 自動更新</span></div>
 <div class="cards">
-<div class="card"><div class="label">Saldo atual / 現在残高</div><div class="value ok">¥ 1.250.000</div><div class="sub">Caixa + bancos / 現金＋銀行</div></div>
-<div class="card"><div class="label">Entradas do mês / 今月の入金</div><div class="value ok">¥ 480.000</div><div class="sub">Entradas registradas / 登録済み入金</div></div>
-<div class="card"><div class="label">Despesas do mês / 今月の支出</div><div class="value bad">¥ 315.000</div><div class="sub">Saídas registradas / 登録済み出金</div></div>
-<div class="card"><div class="label">Resultado do mês / 今月の収支</div><div class="value ok">¥ 165.000</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div>
+<div class="card dashboard-metric"><div class="metric-icon">¥</div><div><div class="label">Saldo atual / 現在残高</div><div class="value ok">¥ 1.250.000</div><div class="sub">Caixa + bancos / 現金＋銀行</div></div></div>
+<div class="card dashboard-metric"><div class="metric-icon metric-green">↙</div><div><div class="label">Entradas do mês / 今月の入金</div><div class="value ok">¥ 480.000</div><div class="sub">Entradas registradas / 登録済み入金</div></div></div>
+<div class="card dashboard-metric"><div class="metric-icon metric-red">↗</div><div><div class="label">Despesas do mês / 今月の支出</div><div class="value bad">¥ 315.000</div><div class="sub">Saídas registradas / 登録済み出金</div></div></div>
+<div class="card dashboard-metric"><div class="metric-icon metric-blue">＝</div><div><div class="label">Resultado do mês / 今月の収支</div><div class="value ok">¥ 165.000</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div></div>
 </div>
-<div class="grid">
-<div class="panel"><h2>Acessos rápidos / クイックアクセス</h2><div class="quick">
-<button onclick="go('finance')">💰<b>Nova movimentação / 新規取引</b><small>Entrada ou saída / 入金または出金</small></button>
-<button onclick="go('attendance')">📝<b>Nova reunião / 新しい会議</b><small>Registrar presença / 出席を登録</small></button>
-<button onclick="go('members')">👥<b>Novo membro / 新しい会員</b><small>Adicionar cadastro / 会員を追加</small></button>
-<button onclick="go('assets')">🏛️<b>Novo patrimônio / 新規資産</b><small>Cadastrar bem / 資産を登録</small></button>
-<button onclick="go('agenda')">📅<b>Novo compromisso / 新しい予定</b><small>Adicionar à agenda / 予定に追加</small></button>
-<button onclick="go('reports')">📄<b>Relatórios / レポート</b><small>Consultar e imprimir / 閲覧・印刷</small></button>
+<div class="dashboard-columns">
+<div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Acessos rápidos / クイックアクセス</h2><p>Abra uma área do sistema / システムの機能を開く</p></div><span class="badge">6 módulos</span></div><div class="quick">
+<button type="button" onclick="go('finance')"><span class="quick-icon">💰</span><b>Financeiro / 財務</b><small>Livro caixa e lançamentos</small></button>
+<button type="button" onclick="go('members')"><span class="quick-icon">👥</span><b>Membros / メンバー</b><small>Consultar cadastros</small></button>
+<button type="button" onclick="go('attendance')"><span class="quick-icon">📝</span><b>Reuniões / Presença</b><small>Acessar o módulo</small></button>
+<button type="button" onclick="go('bank')"><span class="quick-icon">🏦</span><b>Contas bancárias</b><small>Consultar contas</small></button>
+<button type="button" onclick="go('assets')"><span class="quick-icon">🏛️</span><b>Patrimônio / 資産</b><small>Consultar inventário</small></button>
+<button type="button" onclick="go('reports')"><span class="quick-icon">📄</span><b>Documentos / Relatórios</b><small>Consultar e imprimir</small></button>
 </div></div>
-<div class="panel"><h2>Pendências e avisos / 未処理事項・お知らせ</h2>
-<div class="notice">2 documentos aguardando revisão / 2件の書類が確認待ち <span class="badge">Atenção / 要確認</span></div>
-<div class="notice">Próxima reunião administrativa / 次回の管理会議 <span class="badge">Agenda / 予定</span></div>
-<div class="notice">3 patrimônios próximos da revisão / 3件の資産が点検時期 <span class="badge">Patrimônio / 資産</span></div>
-<div class="notice">Backup do sistema / システムのバックアップ <span class="badge">Admin / 管理</span></div>
-</div></div>
-<div class="panel" style="margin-top:17px"><h2>Últimas movimentações / 最近の取引</h2>
-<table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr>
-<tr><td>14/10/2026</td><td>Contribuição / 献金</td><td>Entradas / 入金</td><td class="ok">Entrada / 入金</td><td class="ok">¥ 50.000</td></tr>
-<tr><td>13/10/2026</td><td>Energia elétrica / 電気料金</td><td>Despesas / 支出</td><td class="bad">Saída / 出金</td><td class="bad">¥ 18.500</td></tr>
-<tr><td>12/10/2026</td><td>Material administrativo / 事務用品</td><td>Despesas / 支出</td><td class="bad">Saída / 出金</td><td class="bad">¥ 7.800</td></tr></table></div>
+<div class="panel dashboard-panel"><div class="dashboard-panel-title"><div><h2>Últimas movimentações / 最近の取引</h2><p>Movimentações financeiras registradas / 登録済みの取引</p></div><span class="badge">10 mais recentes</span></div><div class="tablewrap"><table><tr><th>Data / 日付</th><th>Descrição / 摘要</th><th>Categoria / 区分</th><th>Tipo / 種類</th><th>Valor / 金額</th></tr><tr><td colspan="5" class="small-note">Carregando movimentações… / 読み込み中…</td></tr></table></div></div>
 </div>
-<div id="members" class="module hidden">
+</div><div id="members" class="module hidden">
 <div class="title"><div><h1>👥 Membros / メンバー</h1><p>Cadastro, situação, cargo e histórico dos membros</p></div><button class="primary" onclick="openMemberForm()">＋ Novo membro</button></div>
 <div class="grid2">
 <div class="panel"><h2>Cadastro do membro / メンバー登録</h2><form id="memberForm" onsubmit="saveMember(event)"><input type="hidden" id="memberId"><div class="formgrid">
@@ -483,7 +591,7 @@ function getSettings(){try{return JSON.parse(localStorage.getItem('sigaSettings'
 function countryChanged(){const c=countryMap[document.getElementById('setCountry').value]||countryMap.JP;document.getElementById('setCountry').dataset.currency=c.currency}
 function saveSettings(){const data={country:document.getElementById('setCountry').value,name:document.getElementById('setName').value||'Minha Organização / Igreja',nameJp:document.getElementById('setNameJp').value,city:document.getElementById('setCity').value,address:document.getElementById('setAddress').value,phone:document.getElementById('setPhone').value,email:document.getElementById('setEmail').value,language:document.getElementById('setLanguage').value};localStorage.setItem('sigaSettings',JSON.stringify(data));applySettings();const m=document.getElementById('savedMsg');m.className='saved';m.textContent='✓ Configurações salvas';setTimeout(()=>m.textContent='',2500)}
 function loadSettings(){const d=getSettings();document.getElementById('setName').value=d.name||'';document.getElementById('setNameJp').value=d.nameJp||'';document.getElementById('setCountry').value=d.country||'JP';document.getElementById('setCity').value=d.city||'';document.getElementById('setAddress').value=d.address||'';document.getElementById('setPhone').value=d.phone||'';document.getElementById('setEmail').value=d.email||'';document.getElementById('setLanguage').value=d.language||'pt-ja';countryChanged()}
-function applySettings(){const d=getSettings(),c=countryMap[d.country]||countryMap.JP,name=typeof d.name==='string'?d.name.trim():'',orgName=name&&name.toLowerCase()!=='undefined'?name:'Minha Organização / Igreja';document.querySelector('.org').childNodes[0].nodeValue=orgName+' ';document.querySelector('.org small').textContent=c.name+' • Moeda oficial: '+c.symbol+' '+c.currency;document.querySelector('.currency').textContent=c.flag+' '+c.symbol+' '+c.currency+' — '+c.name;document.querySelectorAll('.value').forEach(el=>{const n=Number(el.dataset.amount);if(!Number.isNaN(n))el.textContent=new Intl.NumberFormat(c.locale,{style:'currency',currency:c.currency,maximumFractionDigits:0}).format(n)})}
+function applySettings(){const d=getSettings(),c=countryMap[d.country]||countryMap.JP,name=typeof d.name==='string'?d.name.trim():'',orgName=name&&name.toLowerCase()!=='undefined'?name:'Minha Organização / Igreja';const org=document.getElementById('topOrganization'),topCurrency=document.getElementById('topCurrency'),currency=document.querySelector('.currency');if(org)org.textContent=orgName;if(topCurrency)topCurrency.textContent=c.symbol+' '+c.currency+' · '+c.name;if(currency)currency.textContent=c.flag+' '+c.symbol+' '+c.currency+' — '+c.name;document.querySelectorAll('.value').forEach(el=>{const n=Number(el.dataset.amount);if(!Number.isNaN(n))el.textContent=new Intl.NumberFormat(c.locale,{style:'currency',currency:c.currency,maximumFractionDigits:0}).format(n)})}
 function isSigaAdmin(){return sigaSession?.user?.app_metadata?.role==='admin'}
 const SIGA_MEMBER_MANAGER_IDS=['09ce87fb-ee13-44a5-9975-b32542169527','2795f0ac-e6fa-4990-a275-b0e28767f5fb','9ecd0144-fb9e-440b-94b1-0248f7be6e2f'];
 function canManageMembers(){return !!sigaSession&&SIGA_MEMBER_MANAGER_IDS.includes(sigaSession.user.id)}
@@ -520,12 +628,12 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
   return false;
  }catch(e){console.error(e);return false}
 }
-document.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('.value').forEach((el,i)=>{el.dataset.amount=[1250000,480000,315000,165000][i]});applySettings();await requireSession()});
+function updateDashboardMonth(){const now=new Date(),pt=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(' de ','/'),ptLabel=pt.charAt(0).toLocaleUpperCase('pt-BR')+pt.slice(1),ja=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long'}),header=document.getElementById('headerMonth'),title=document.getElementById('dashboardMonthPt'),jaTitle=document.getElementById('dashboardMonthJa');if(header)header.textContent=String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();if(title)title.textContent=ptLabel;if(jaTitle)jaTitle.textContent=ja}document.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('#dashboard .cards .value').forEach((el,i)=>{el.dataset.amount=[1250000,480000,315000,165000][i]});applySettings();updateDashboardMonth();await requireSession()});
 const SUPABASE_URL='https://uoapmjwdwtpltnxvmniy.supabase.co';
 const SUPABASE_KEY='sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D';
 const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 let sigaSession=null;
-function setUserHeader(user){const box=document.querySelector('.user');if(!box)return;if(!user){box.innerHTML='Acesso necessário <div class="avatar">🔐</div>';return}const label=user.email||'Usuário';const initials=label.slice(0,2).toUpperCase();box.innerHTML='<span>'+esc(label)+'</span><button type="button" class="btn secondary" style="padding:7px 10px;min-height:36px" onclick="signOutSIGA()">Sair</button><div class="avatar">'+esc(initials)+'</div>';}
+function setUserHeader(user){const box=document.querySelector('.user');if(!box)return;if(!user){box.innerHTML='<div class="user-info"><small>Bem-vindo / ようこそ</small><strong>Acesso necessário / ログインしてください</strong></div><div class="avatar">🔐</div>';return}const label=user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Usuário';const initials=label.trim().split(/\s+/).slice(0,2).map(x=>x.charAt(0)).join('').toUpperCase()||'U';box.innerHTML='<div class="user-info"><small>Bem-vindo / ようこそ</small><strong title="'+esc(label)+'">'+esc(label)+'</strong></div><div class="avatar">'+esc(initials)+'</div><button type="button" class="top-logout" onclick="signOutSIGA()" aria-label="Sair do SIGA"><span aria-hidden="true">⏻</span><span class="logout-label">Sair / ログアウト</span></button>';}
 let sigaUnitReadAccess=false;
 function updateSessionUI(){
  const email=document.getElementById('sessionEmail'),status=document.getElementById('sessionStatus');
