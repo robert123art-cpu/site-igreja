@@ -139,7 +139,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-</head>
+<style id="siga-reports-hub-style">
+.reports-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.reports-grid .report-card{margin:0}
+.reports-grid .report-card p{line-height:1.6}
+.reports-grid .report-card .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.reports-grid .report-card .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:760px){.reports-grid{grid-template-columns:1fr}}
+</style></head>
 <body>
 
 <aside id="side">
@@ -308,7 +315,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;
 <p id="assetListMessage" class="small-note" role="status" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>Código</th><th>Bem / 資産名</th><th>Unidade / 拠点</th><th>Aquisição</th><th>Valor / 取得価額</th><th>Status / 状態</th><th>Ações</th></tr></thead><tbody id="fixedAssetsTable"><tr><td colspan="7">Abra o módulo para carregar / 開いて読み込んでください。</td></tr></tbody></table></div>
 <p class="small-note">Os bens não são apagados: para registrar uma baixa, altere o status para “Baixado”. / 資産データは削除せず、除却時は状態を変更します。</p></div></div>
 <div id="agenda" class="module hidden"><div class="title"><div><h1>📅 Agenda</h1><p>Compromissos e reuniões</p></div></div><div class="panel"><h2>Agenda / 予定</h2><div class="formgrid"><label>Data<input type="date"></label><label>Horário<input type="time"></label><label>Evento<input></label><label>Responsável<input></label></div></div></div>
-<div id="reports" class="module hidden"><div class="title"><div><h1>📄 Documentos / Relatórios</h1><p>Consultas e impressão</p></div></div><div class="panel"><h2>Relatórios / レポート</h2><p class="small-note">Preparado para relatórios financeiros, presença, patrimônio e documentos em A4.</p></div></div>
+<div id="reports" class="module hidden">
+<div class="title"><div><h1>📄 Documentos / Relatórios・文書 / レポート</h1><p>Consultas, relatórios e impressão / 照会・レポート・印刷</p></div></div>
+<div class="reports-grid">
+<section class="panel report-card"><h2>Despesas de viagem / 出張旅費</h2><p class="small-note">Abra a pasta de relatórios salvos e consulte os totais. Cada viajante vê seus próprios registros; a Administração Central mantém acesso administrativo. / 保存済みレポートと集計を確認できます。旅行者は自分の記録を、中央管理者は管理対象の全記録を確認できます。</p><div class="actions"><a class="btn primary" href="../despesas-viagem.html?tab=summary" target="_blank" rel="noopener noreferrer">Abrir relatórios salvos / 保存済みレポート</a><a class="btn secondary" href="../despesas-viagem.html?tab=form" target="_blank" rel="noopener noreferrer">Novo lançamento / 新規入力</a></div></section>
+<section class="panel report-card"><h2>Financeiro / 財務</h2><p class="small-note">Abra um relatório financeiro para filtrar, imprimir ou exportar CSV. / 財務レポートを開き、絞り込み・印刷・CSV出力ができます。</p><div class="actions"><button class="btn secondary" type="button" onclick="openSigaReportSection('finance','financeTable')">Livro Caixa / 現金出納帳</button><button class="btn secondary" type="button" onclick="openSigaReportSection('finance','generalLedgerPanel')">Razão Geral / 総勘定元帳</button><button class="btn secondary" type="button" onclick="openSigaReportSection('finance','trialBalancePanel')">Balancete / 拠点別集計</button></div></section>
+<section class="panel report-card"><h2>Reuniões e presença / 会議・出席</h2><p class="small-note">Abra o relatório de presença, selecione a reunião e use a opção de impressão/PDF. / 出席レポートを開き、会議を選んで印刷・PDFを作成できます。</p><div class="actions"><a class="btn primary" href="../programa.html?tab=report" target="_blank" rel="noopener noreferrer">Abrir relatório de presença / 出席レポート</a><a class="btn secondary" href="../programa.html?tab=attendance" target="_blank" rel="noopener noreferrer">Abrir presenças / 出席一覧</a></div></section>
+<section class="panel report-card"><h2>Patrimônio / 資産</h2><p class="small-note">Consulte o inventário e os dados de aquisição dos bens. / 資産一覧と取得情報を確認できます。</p><div class="actions"><button class="btn secondary" type="button" onclick="openSigaReportSection('assets','fixedAssetsTable')">Abrir inventário / 資産一覧</button></div></section>
+<section class="panel report-card"><h2>Membros / メンバー</h2><p class="small-note">Abra o cadastro para consultar, imprimir a página ou exportar a lista em CSV. / メンバー一覧を開き、確認・印刷・CSV出力ができます。</p><div class="actions"><button class="btn secondary" type="button" onclick="openSigaReportSection('members','memberTable')">Abrir lista de membros / メンバー一覧</button></div></section>
+</div></div>
 <div id="settings" class="module hidden"><div class="title"><div><h1>⚙️ Configurações</h1><p>Organização, país, moeda e idioma</p></div></div><div class="panel"><h2>Dados da organização</h2><div class="formgrid"><label>Nome / 名称<input id="setName"></label><label>Nome japonês / 日本語名<input id="setNameJp"></label><label>País / 国<select id="setCountry" onchange="countryChanged()"><option value="JP">Japão</option><option value="BR">Brasil</option><option value="US">Estados Unidos</option><option value="PT">Portugal</option><option value="AO">Angola</option></select></label><label>Cidade / 市<input id="setCity"></label><label>Endereço / 住所<input id="setAddress"></label><label>Telefone / 電話<input id="setPhone"></label><label>E-mail<input id="setEmail"></label><label>Idioma / 言語<select id="setLanguage"><option value="pt-ja">Português + Japonês</option><option value="pt">Português</option><option value="ja">Japonês</option></select></label></div><div class="actions"><button class="btn primary" onclick="saveSettings()">Salvar / 保存</button><span id="savedMsg"></span></div></div></div>
 <div id="units" class="module hidden">
 <div class="title"><div><h1>🏢 Unidades</h1><p>Administrações, departamentos e localidades/igrejas</p></div><button id="unitCreateButton" type="button" class="btn primary hidden" onclick="openUnitForm()">＋ Nova unidade</button></div>
@@ -2524,4 +2539,10 @@ function printMemberQRCards(){
  document.addEventListener('click',e=>{const b=e.target?.closest?.('[data-asset-edit]');if(b){e.preventDefault();editFixedAsset(b.dataset.assetEdit);}});
 })();
 </script>
-</body></html>
+<script id="siga-report-shortcuts">
+function openSigaReportSection(moduleId,targetId){
+ const button=Array.from(document.querySelectorAll('nav button')).find(x=>(x.getAttribute('onclick')||'').includes("go('"+moduleId+"'"));
+ go(moduleId,button);
+ window.setTimeout(()=>document.getElementById(targetId)?.scrollIntoView({behavior:'smooth',block:'start'}),120);
+}
+</script></body></html>
