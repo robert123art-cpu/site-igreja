@@ -359,6 +359,7 @@ function renderTravelerSummary(){
  body.appendChild(tr);
 }
 function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="summary"){renderSummary();renderTravelerSummary();renderSaved()}if(id==="receipts")renderReceipts()}
+function openRequestedTravelTab(){const tab=new URLSearchParams(window.location.search).get("tab");if(["form","receipts","summary"].includes(tab))showTab(tab)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function syncApplicant(){ $("applicantSign").value=$("name").value;loadTravelerInkan(); }
 $("name").addEventListener("change",syncApplicant);
@@ -429,7 +430,7 @@ async function initializeTravelCloud(){
   setTravelAdminControls(TRAVEL_ADMIN_IDS.has(travelSession.user?.id));
   $("travelLogin").style.display="none";
   await migrateLocalReports();
-  await loadCloudReports();
+  await loadCloudReports();openRequestedTravelTab();
  }catch(error){console.error(error);if(message)message.textContent="Falha ao conectar ao SIGA. Atualize a página e tente novamente."}
 }
 function setTravelAdminControls(isAdmin){
@@ -548,7 +549,7 @@ async function travelLogin(){
    if(allowError||!allowed){await travelClient.auth.signOut();travelSession=null;throw new Error("Seu cadastro não está autorizado para acessar as despesas de viagem. / 旅行経費へのアクセス権限がありません。")}
   }
   $("travelLogin").style.display="none";
-  await migrateLocalReports();await loadCloudReports();
+  await migrateLocalReports();await loadCloudReports();openRequestedTravelTab();
  }catch(error){console.error(error);message.textContent=error.message||"Não foi possível entrar. Confira seu ID e senha."}
 }
 ["departure","returnDate","issued"].forEach(id=>{$(id).value=dateISO(todayKanji)});
