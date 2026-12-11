@@ -137,12 +137,35 @@
       print-color-adjust: exact !important;
     }
     .section-block {
-      break-inside: avoid;
-      page-break-inside: avoid;
+      break-inside: auto;
+      page-break-inside: auto;
     }
-    textarea {
-      resize: none;
+    /* Fotografias: garantir que as imagens anexadas sejam impressas no Safari/iOS */
+    #photoGrid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      overflow: visible !important;
     }
+    #photoGrid > div {
+      display: block !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      background: #fff !important;
+    }
+    #photoGrid img {
+      display: block !important;
+      visibility: visible !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: 95mm !important;
+      object-fit: contain !important;
+      opacity: 1 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #photoGrid input { display: none !important; }
+    textarea { resize: none; }
   }
 </style>
 </head>
@@ -1128,24 +1151,26 @@
     showToast('Word (.doc) ファイルを出力しました / Word baixado!');
   }
 
-  function triggerPrint() {
-    // Safari/iOS: chamar a impressão diretamente no gesto do usuário
-    // evita bloqueio de pop-up e mantém a página no mesmo contexto.
-    document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], input[type="time"]').forEach(el => {
-      el.setAttribute('value', el.value);
-    });
-    document.querySelectorAll('textarea').forEach(ta => {
-      ta.textContent = ta.value;
-    });
+  async function triggerPrint() {
+    document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], input[type="time"]').forEach(el => el.setAttribute('value', el.value));
+    document.querySelectorAll('textarea').forEach(ta => { ta.textContent = ta.value; });
     document.querySelectorAll('input[type="radio"]').forEach(r => {
       if (r.checked) r.setAttribute('checked', 'checked');
       else r.removeAttribute('checked');
     });
-
+    const photos = Array.from(document.querySelectorAll('#photoGrid img'));
     try {
-      window.print();
+      await Promise.all(photos.map(img => {
+        if (img.complete && img.naturalWidth > 0) return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+        return new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+          setTimeout(resolve, 4000);
+        });
+      }));
+      requestAnimationFrame(() => setTimeout(() => window.print(), 150));
     } catch (err) {
-      showToast('Abra esta página no Safari para gerar o PDF / Safariで開いてPDFを作成してください。');
+      showToast('Não foi possível preparar as fotografias. Tente novamente / 写真を準備できませんでした。');
     }
   }
 
