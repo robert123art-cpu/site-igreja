@@ -935,7 +935,7 @@ async function renderUsers(){
   sigaAdminUsers=userResult.users||[];
   const unitResult=await authClient.from('siga_units').select('id,code,name,unit_type,is_active').order('unit_type').order('name');
   if(unitResult.error)throw unitResult.error;
-  sigaAdminUnits=unitResult.data||[];
+  sigaAdminUnits=dedupeSigaUnits(unitResult.data||[]);
   const assignmentResult=await sigaAdminRequest({action:'list_assignments'});
   sigaAssignments=assignmentResult.assignments||[];
   userTable.innerHTML=sigaAdminUsers.map(user=>{
@@ -1042,6 +1042,17 @@ function exportMembers(){
 }
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+function dedupeSigaUnits(rows){
+ const seen=new Set(),out=[];
+ (rows||[]).forEach(u=>{
+  const norm=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLocaleLowerCase('pt-BR').replace(/\\s+/g,' ');
+  const key=[norm(u.unit_type),norm(u.name),norm(u.japanese_name)].join('|');
+  if(!norm(u.name)&&!norm(u.code))return;
+  if(seen.has(key))return;
+  seen.add(key);out.push(u);
+ });
+ return out;
+}
 let sigaUnits=[];
 function setUnitMessage(message,isError=false){const box=document.getElementById('unitFormMessage');if(box){box.className='small-note '+(isError?'bad':'ok');box.textContent=message||''}}
 function setUnitLoadMessage(message,isError=false){const box=document.getElementById('unitLoadMessage');if(box){box.className='small-note '+(isError?'bad':'ok');box.textContent=message||''}}
@@ -1052,7 +1063,7 @@ async function loadUnits(){
  const columns=isSigaAdmin()?'id,code,name,japanese_name,unit_type,responsible_name,responsible_email,is_active,notes,updated_at':'id,code,name,japanese_name,unit_type,is_active,notes,updated_at';
  const {data,error}=await authClient.from('siga_units').select(columns).order('unit_type',{ascending:true}).order('name',{ascending:true});
  if(error){console.error(error);if(table)table.innerHTML='<tr><td colspan="9">Não foi possível carregar as unidades.</td></tr>';setUnitLoadMessage('Confira sua conexão e se sua conta tem acesso à unidade.',true);return}
- sigaUnits=data||[];renderUnits();setUnitLoadMessage(sigaUnits.length+' unidade(s) carregada(s).')
+ sigaUnits=dedupeSigaUnits(data||[]);renderUnits();setUnitLoadMessage(sigaUnits.length+' unidade(s) única(s) exibida(s).')
 }
 function renderUnits(){
  const table=document.getElementById('unitTable'),head=document.getElementById('unitTableHead');if(!table||!head)return;
@@ -1110,7 +1121,7 @@ async function loadFinance(){
       warnings.push('unidades');
       console.error('Não foi possível atualizar as unidades do formulário:',unitsError);
     }else{
-      const units=unitResponse?.data||[];
+      const units=dedupeSigaUnits(unitResponse?.data||[]);
       financeUnitsForLedger=units;
       financeLocalitiesForTrialBalance=units.filter(x=>x.unit_type==='Localidade/Igreja');
       u.innerHTML='<option value="">Selecione / 選択</option>'+(units||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.code||'')+' — '+esc(x.name||'')+(x.japanese_name?' / '+esc(x.japanese_name):'')+'</option>').join('');
