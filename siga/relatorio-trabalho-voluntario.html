@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奉仕作業日報 • Relatório Diário de Trabalho Voluntário</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ccj: {
+            navy: '#0F2C59',
+            slate: '#1E3A8A',
+            ice: '#F4F7FA',
+            border: '#CBD5E1',
+            hanko: '#B91C1C'
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'Noto Sans JP', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body {
+    font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    background-color: #E2E8F0;
+    color: #0F172A;
+  }
+
+  .a4-sheet {
+    width: 100%;
+    max-width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    box-shadow: 0 10px 25px rgba(15, 44, 89, 0.12);
+  }
+
+  .section-bar {
+    background-color: #0F2C59;
+    color: #FFFFFF;
+  }
+
+  .field-label-box {
+    background-color: #F4F7FA;
+    border-color: #CBD5E1;
+  }
+
+  /* Carimbo Tradicional Japonês (Hanko / Inkan) */
+  .hanko-circle {
+    width: 76px;
+    height: 76px;
+    border-radius: 9999px;
+    border: 2px dashed #94A3B8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    background-color: #F4F7FA;
+    color: #475569;
+  }
+  .hanko-circle:hover {
+    border-color: #0F2C59;
+    background-color: #E2E8F0;
+    color: #0F2C59;
+  }
+  .hanko-circle.stamped {
+    border: 2.5px solid #B91C1C;
+    background-color: #FEF2F2;
+    color: #B91C1C;
+    box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.25);
+    transform: rotate(-3deg);
+  }
+  .hanko-inner-line {
+    width: 82%;
+    border-top: 1px solid #B91C1C;
+    margin: 2px 0;
+  }
+  .sig-preview-box {
+    min-height: 76px;
+    width: 100%;
+    max-width: 190px;
+    border: 1.5px solid #0F2C59;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .sig-preview-box img {
+    max-height: 46px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  @page { size: A4 portrait; margin: 8mm; }
+
+  @media print {
+    body {
+      background-color: #FFFFFF !important;
+      margin: 0;
+      padding: 0;
+    }
+    .no-print {
+      display: none !important;
+    }
+    .a4-sheet {
+      max-width: 100% !important;
+      width: 100% !important;
+      min-height: auto !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 8mm !important;
+    }
+    .section-bar,
+    .field-label-box,
+    .hanko-circle.stamped,
+    .sig-preview-box {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .section-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    textarea {
+      resize: none;
+    }
+  }
+</style>
+</head>
+<body class="py-4 sm:py-8 px-2 sm:px-4">
+
+  <!-- Barra Superior Institucional (Não impressa) -->
+  <header class="no-print max-w-[210mm] mx-auto mb-4 bg-ccj-navy text-white rounded-lg shadow-md p-3 sm:p-4">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-md bg-white text-ccj-navy font-bold flex items-center justify-center shrink-0 text-sm tracking-tight">
+          CCJ
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs text-slate-200 truncate">宗教法人日本クリスチャンコングレゲーション</p>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">奉仕作業日報 • Formulário Oficial Digital</h1>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+        <button type="button" onclick="fillTodayReiwa()" class="px-3 py-1.5 rounded bg-ccj-slate hover:bg-blue-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>今日</span>
+        </button>
+        <button type="button" onclick="saveDraft()" class="px-3 py-1.5 rounded bg-white hover:bg-slate-100 text-ccj-navy text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>保存 / Salvar</span>
+        </button>
+        <button type="button" onclick="clearForm()" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>クリア / Limpar</span>
+        </button>
+        <button type="button" onclick="triggerPrint()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>PDF / Imprimir</span>
+        </button>
+        <button type="button" onclick="exportToWord()" class="col-span-2 sm:col-span-1 px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>Word (.doc)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Folha A4 Principal -->
+  <main id="reportSheet" class="a4-sheet rounded-lg p-4 sm:p-8">
+
+    <!-- Cabeçalho do Documento -->
+    <div class="border-b-2 border-ccj-navy pb-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold text-ccj-slate tracking-wider uppercase">宗教法人日本クリスチャンコングレゲーション</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-ccj-navy mt-0.5">奉仕作業日報</h2>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-0.5">RELATÓRIO DIÁRIO DE TRABALHO VOLUNTÁRIO</p>
+      </div>
+
+      <!-- Data em Calendário Japonês (和暦) -->
+      <div class="field-label-box border rounded-md p-2.5 w-full sm:w-auto sm:min-w-[230px]">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <label for="report_date_picker" class="text-xs font-bold text-ccj-navy">日付（和暦）</label>
+          <input type="date" id="report_date_picker" onchange="handleDateChange('report')" class="no-print text-xs bg-white border border-ccj-border rounded px-1.5 py-0.5 text-ccj-navy focus:outline-none focus:border-ccj-navy">
+        </div>
+        <div id="reiwa_display" class="text-sm font-bold text-ccj-navy bg-white border border-ccj-border rounded px-2.5 py-1.5 text-center">
+          令和 __ 年 __ 月 __ 日
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 1: Identificação da Atividade e Deliberação -->
+    <section class="section-block mb-5">
+      <div class="section-bar rounded-t-md px-3.5 py-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          1. 活動内容および決議事項 <span class="mx-1.5 opacity-75">/</span> IDENTIFICAÇÃO DA ATIVIDADE E DELIBERAÇÃO
+        </h3>
+      </div>
+      <div class="border border-t-0 border-ccj-border rounded-b-md overflow-hidden divide-y divide-ccj-border">
+        <div class="grid grid-cols-1 sm:grid-cols-4">
+          <div class="field-label-box p-2.5 text-xs font-bold text-ccj-navy sm:border-r border-ccj-border">
+            教会・所在地 <span class="block text-[11px] font-normal text-ccj-slate">Igreja / Localidade</span>
+          </div>
+          <div class="sm:col-span-3 p-2 bg-white space-y-1.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="church_location" data-persist list="ccjLocationsList" oninput="syncLocationSelectFromInput()" placeholder="Digite ou selecione na lista automática (Ex.: JP-01-0001 • Central Anjo / 安城中央)" class="flex-1 px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+              <select id="location_quick_select" onchange="handleLocationQuickSelect(this.value)" aria-label="Lista automática de igrejas e localidades" class="no-print sm:w-64 px-2.5 py-1.5 text-xs bg-ccj-ice border border-ccj-border rounded text-ccj-navy font-medium focus:outline-none focus:border-ccj-navy">
+                <option value="">-- Lista automática (JP-01) --</option>
+              </select>
+            </div>
+            <datalist id="ccjLocationsList"></datalist>
+            <p class="no-print text-[11px] text-slate-500">
+              自動リストから選択するか、教会・所在地を自由に入力できます / Selecione na lista automática ou digite a igreja/localidade.
+            </p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4">
+          <div class="field-label-box p-2.5 text-xs font-bold text-ccj-navy sm:border-r border-ccj-border">
+            活動内容 <span class="block text-[11px] font-normal text-ccj-slate">Descrição da Atividade</span>
+          </div>
+          <div class="sm:col-span-3 p-2 bg-white">
+            <textarea id="activity_desc" data-persist rows="2" placeholder="Descreva os serviços realizados no dia..." class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy"></textarea>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4">
+          <div class="field-label-box p-2.5 text-xs font-bold text-ccj-navy sm:border-r border-ccj-border">
+            決議事項・備考 <span class="block text-[11px] font-normal text-ccj-slate">Deliberação / Observações</span>
+          </div>
+          <div class="sm:col-span-3 p-2 bg-white">
+            <textarea id="deliberation_notes" data-persist rows="2" placeholder="Decisões, orientações ou observações relevantes..." class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: Período das Atividades -->
+    <section class="section-block mb-5">
+      <div class="section-bar rounded-t-md px-3.5 py-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          2. 活動期間 <span class="mx-1.5 opacity-75">/</span> PERÍODO DAS ATIVIDADES
+        </h3>
+      </div>
+      <div class="border border-t-0 border-ccj-border rounded-b-md overflow-hidden grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ccj-border">
+        <div class="p-3 bg-white">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="start_date_picker" class="text-xs font-bold text-ccj-navy">活動開始日</label>
+            <input type="date" id="start_date_picker" onchange="handleDateChange('start')" class="no-print text-xs bg-ccj-ice border border-ccj-border rounded px-1.5 py-0.5 text-ccj-navy focus:outline-none focus:border-ccj-navy">
+          </div>
+          <div id="start_reiwa_display" class="text-sm font-semibold text-slate-800 bg-ccj-ice/70 border border-ccj-border rounded px-2.5 py-1.5 text-center">
+            令和 __ 年 __ 月 __ 日
+          </div>
+        </div>
+        <div class="p-3 bg-white">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="end_date_picker" class="text-xs font-bold text-ccj-navy">完了予定日</label>
+            <input type="date" id="end_date_picker" onchange="handleDateChange('end')" class="no-print text-xs bg-ccj-ice border border-ccj-border rounded px-1.5 py-0.5 text-ccj-navy focus:outline-none focus:border-ccj-navy">
+          </div>
+          <div id="end_reiwa_display" class="text-sm font-semibold text-slate-800 bg-ccj-ice/70 border border-ccj-border rounded px-2.5 py-1.5 text-center">
+            令和 __ 年 __ 月 __ 日
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: Cobertura de Seguro -->
+    <section class="section-block mb-5">
+      <div class="section-bar rounded-t-md px-3.5 py-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          3. 保険適用 <span class="mx-1.5 opacity-75">/</span> COBERTURA DE SEGURO
+        </h3>
+      </div>
+      <div class="border border-t-0 border-ccj-border rounded-b-md p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input type="radio" name="insurance_status" value="Sim / あり" data-persist-radio class="accent-ccj-navy">
+            <span>あり / Sim</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input type="radio" name="insurance_status" value="Não / なし" data-persist-radio class="accent-ccj-navy">
+            <span>なし / Não</span>
+          </label>
+        </div>
+        <div class="flex-1 sm:max-w-xs">
+          <input type="text" id="insurance_notes" data-persist placeholder="Apólice / Observação do seguro" class="w-full px-2.5 py-1 text-xs border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: Responsáveis, Participantes e Anexos -->
+    <section class="section-block mb-5">
+      <div class="section-bar rounded-t-md px-3.5 py-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          4. 責任者・参加者・添付資料 <span class="mx-1.5 opacity-75">/</span> RESPONSÁVEIS, PARTICIPANTES E ANEXOS
+        </h3>
+      </div>
+      <div class="border border-t-0 border-ccj-border rounded-b-md overflow-hidden divide-y divide-ccj-border">
+        <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ccj-border">
+          <div class="p-2.5 bg-white">
+            <label for="leader_name" class="block text-xs font-bold text-ccj-navy mb-1">
+              作業責任者 <span class="font-normal text-ccj-slate">/ Responsável pela Atividade</span>
+            </label>
+            <input type="text" id="leader_name" data-persist placeholder="Nome completo" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+          </div>
+          <div class="p-2.5 bg-white">
+            <label for="participants_count" class="block text-xs font-bold text-ccj-navy mb-1">
+              参加者数 <span class="font-normal text-ccj-slate">/ Número de Voluntários</span>
+            </label>
+            <input type="number" id="participants_count" data-persist min="0" placeholder="0" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+          </div>
+        </div>
+        <div class="p-2.5 bg-white">
+          <label for="participants_names" class="block text-xs font-bold text-ccj-navy mb-1">
+            参加者氏名 <span class="font-normal text-ccj-slate">/ Relação de Participantes</span>
+          </label>
+          <textarea id="participants_names" data-persist rows="2" placeholder="Nomes dos voluntários participantes..." class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy"></textarea>
+        </div>
+        <div class="p-2.5 bg-white">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold text-ccj-navy">添付書類 <span class="font-normal text-ccj-slate">/ Documentos Anexos</span></span>
+            <label class="no-print px-2.5 py-1 rounded bg-ccj-ice hover:bg-slate-200 border border-ccj-border text-xs font-semibold text-ccj-navy cursor-pointer">
+              + Adicionar arquivo
+              <input type="file" multiple onchange="handleDocFiles(event)" class="hidden">
+            </label>
+          </div>
+          <ul id="docList" class="text-xs text-slate-700 space-y-1">
+            <li class="text-slate-400 italic">Nenhum documento anexado / 添付書類なし</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: Vistos, Assinatura e Inkan -->
+    <section class="section-block mb-5">
+      <div class="section-bar rounded-t-md px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          5. 承認・署名・印鑑 <span class="mx-1.5 opacity-75">/</span> VISTOS, ASSINATURA E INKAN
+        </h3>
+        <span class="no-print text-[11px] text-slate-200">
+          氏名を入力し、印鑑または電子署名を設定 / Preencha o nome e configure Inkan ou Assinatura
+        </span>
+      </div>
+
+      <div class="border border-t-0 border-ccj-border rounded-b-md overflow-hidden grid grid-cols-1 sm:grid-cols-3">
+        <!-- Cartão 1: Administração Local -->
+        <div class="border-b sm:border-b-0 sm:border-r border-ccj-border bg-white flex flex-col">
+          <div class="field-label-box px-3 py-2 text-center">
+            <span class="block text-xs font-bold text-ccj-navy">地方運営委員会</span>
+            <span class="block text-xs font-semibold text-ccj-slate">Administração Local</span>
+          </div>
+          <div class="p-3 flex flex-col items-center justify-between gap-2.5 flex-1">
+            <div class="w-full">
+              <label for="approver_name_local" class="block text-[10px] font-bold text-ccj-navy mb-0.5">氏名 / Nome</label>
+              <input type="text" id="approver_name_local" oninput="syncApproverName('local', this.value)" placeholder="氏名を入力 / Nome do responsável" class="w-full px-2.5 py-1 text-xs bg-ccj-ice/60 border border-ccj-border rounded focus:outline-none focus:border-ccj-navy focus:bg-white">
+            </div>
+            <div id="approval_box_local" onclick="openApprovalModal('local')" class="hanko-circle" title="Clique para configurar Inkan ou Assinatura">
+              <span class="text-xs font-bold">印 / 署名</span>
+              <span class="text-[10px]">Visto</span>
+            </div>
+            <span id="approval_local_caption" class="text-[11px] text-slate-500 text-center">未承認 / Pendente</span>
+          </div>
+        </div>
+
+        <!-- Cartão 2: Administração Central -->
+        <div class="border-b sm:border-b-0 sm:border-r border-ccj-border bg-white flex flex-col">
+          <div class="field-label-box px-3 py-2 text-center">
+            <span class="block text-xs font-bold text-ccj-navy">中央運営委員会</span>
+            <span class="block text-xs font-semibold text-ccj-slate">Administração Central</span>
+          </div>
+          <div class="p-3 flex flex-col items-center justify-between gap-2.5 flex-1">
+            <div class="w-full">
+              <label for="approver_name_central" class="block text-[10px] font-bold text-ccj-navy mb-0.5">氏名 / Nome</label>
+              <input type="text" id="approver_name_central" oninput="syncApproverName('central', this.value)" placeholder="氏名を入力 / Nome do responsável" class="w-full px-2.5 py-1 text-xs bg-ccj-ice/60 border border-ccj-border rounded focus:outline-none focus:border-ccj-navy focus:bg-white">
+            </div>
+            <div id="approval_box_central" onclick="openApprovalModal('central')" class="hanko-circle" title="Clique para configurar Inkan ou Assinatura">
+              <span class="text-xs font-bold">印 / 署名</span>
+              <span class="text-[10px]">Visto</span>
+            </div>
+            <span id="approval_central_caption" class="text-[11px] text-slate-500 text-center">未承認 / Pendente</span>
+          </div>
+        </div>
+
+        <!-- Cartão 3: Comissão de Construção e Reforma -->
+        <div class="bg-white flex flex-col">
+          <div class="field-label-box px-3 py-2 text-center">
+            <span class="block text-xs font-bold text-ccj-navy">建設・リフォーム委員会</span>
+            <span class="block text-xs font-semibold text-ccj-slate">Comissão de Construção e Reforma</span>
+          </div>
+          <div class="p-3 flex flex-col items-center justify-between gap-2.5 flex-1">
+            <div class="w-full">
+              <label for="approver_name_comissao" class="block text-[10px] font-bold text-ccj-navy mb-0.5">氏名 / Nome</label>
+              <input type="text" id="approver_name_comissao" oninput="syncApproverName('comissao', this.value)" placeholder="氏名を入力 / Nome do responsável" class="w-full px-2.5 py-1 text-xs bg-ccj-ice/60 border border-ccj-border rounded focus:outline-none focus:border-ccj-navy focus:bg-white">
+            </div>
+            <div id="approval_box_comissao" onclick="openApprovalModal('comissao')" class="hanko-circle" title="Clique para configurar Inkan ou Assinatura">
+              <span class="text-xs font-bold">印 / 署名</span>
+              <span class="text-[10px]">Visto</span>
+            </div>
+            <span id="approval_comissao_caption" class="text-[11px] text-slate-500 text-center">未承認 / Pendente</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: Registro de Ocorrências -->
+    <section class="section-block mb-5">
+      <div class="section-bar rounded-t-md px-3.5 py-2 flex items-center justify-between gap-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          6. 特記事項・記録 <span class="mx-1.5 opacity-75">/</span> REGISTRO DE OCORRÊNCIAS
+        </h3>
+        <button type="button" onclick="addOccurrenceRow()" class="no-print px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+          + Linha / 行追加
+        </button>
+      </div>
+      <div class="border border-t-0 border-ccj-border rounded-b-md overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="field-label-box text-ccj-navy border-b border-ccj-border">
+              <th class="p-2 text-left w-24 border-r border-ccj-border">時刻 / Hora</th>
+              <th class="p-2 text-left border-r border-ccj-border">内容 / Ocorrência</th>
+              <th class="p-2 text-left border-r border-ccj-border">対応 / Providência</th>
+              <th class="no-print p-2 text-center w-12">削除</th>
+            </tr>
+          </thead>
+          <tbody id="occurrencesBody" class="divide-y divide-ccj-border bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 7: Fotografias -->
+    <section class="section-block">
+      <div class="section-bar rounded-t-md px-3.5 py-2 flex items-center justify-between gap-2">
+        <h3 class="text-xs sm:text-sm font-bold tracking-wide">
+          7. 現場写真 <span class="mx-1.5 opacity-75">/</span> FOTOGRAFIAS DA ATIVIDADE
+        </h3>
+        <label class="no-print px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+          + Fotos / 写真追加
+          <input type="file" accept="image/*" multiple onchange="handlePhotoFiles(event)" class="hidden">
+        </label>
+      </div>
+      <div id="photoGrid" class="border border-t-0 border-ccj-border rounded-b-md p-3 bg-white grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <p id="photoEmptyMsg" class="col-span-full text-xs text-slate-400 italic text-center py-4">
+          Nenhuma foto anexada / 添付写真なし
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para Inkan e Assinatura Digital -->
+  <div id="hankoModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl border-2 border-ccj-navy max-w-md w-full overflow-hidden">
+      <div class="bg-ccj-navy text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">電子印鑑・電子署名 / Inkan e Assinatura Digital</h3>
+          <p id="hankoModalSubtitle" class="text-xs text-slate-200 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeHankoModal()" class="text-white/80 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2 bg-ccj-ice p-1 rounded border border-ccj-border">
+          <button type="button" id="tabModeInkan" onclick="switchApprovalMode('inkan')" class="py-1.5 px-2 rounded text-xs font-bold bg-ccj-navy text-white cursor-pointer transition">
+            印鑑 / Inkan
+          </button>
+          <button type="button" id="tabModeSignature" onclick="switchApprovalMode('signature')" class="py-1.5 px-2 rounded text-xs font-bold text-ccj-navy hover:bg-white/70 cursor-pointer transition">
+            電子署名 / Assinatura
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-ccj-navy mb-1">氏名 / Nome</label>
+            <input type="text" id="hankoNameInput" maxlength="25" placeholder="例: 田中 / João Silva" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ccj-navy mb-1">日付 / Data</label>
+            <input type="text" id="hankoDateInput" maxlength="14" placeholder="例: R8.12.11" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+          </div>
+        </div>
+
+        <div id="panelInkan" class="border border-ccj-border rounded-md p-3 bg-ccj-ice/50 flex flex-col items-center gap-2">
+          <span class="text-[11px] font-semibold text-ccj-slate">印鑑プレビュー / Prévia do Inkan</span>
+          <div id="inkanPreview" class="hanko-circle stamped">
+            <span class="text-[10px] font-bold tracking-tight leading-none">済 • 印</span>
+            <span class="hanko-inner-line"></span>
+            <span id="inkanPreviewName" class="text-xs font-extrabold leading-tight px-1 truncate max-w-full">印</span>
+            <span class="hanko-inner-line"></span>
+            <span id="inkanPreviewDate" class="text-[9px] font-semibold leading-none">R8.12.11</span>
+          </div>
+        </div>
+
+        <div id="panelSignature" class="hidden border border-ccj-border rounded-md p-3 bg-ccj-ice/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-ccj-navy">手書き署名 / Desenhe sua assinatura</span>
+            <button type="button" onclick="clearSignaturePad()" class="text-[11px] font-semibold text-ccj-hanko hover:underline cursor-pointer">
+              消去 / Limpar traço
+            </button>
+          </div>
+          <canvas id="signatureCanvas" width="360" height="120" class="w-full h-28 bg-white border border-ccj-border rounded touch-none cursor-crosshair"></canvas>
+        </div>
+
+        <div class="pt-3 flex flex-wrap justify-between items-center gap-2 border-t border-ccj-border">
+          <button type="button" onclick="removeHankoStamp()" class="px-3 py-1.5 rounded text-xs font-semibold text-ccj-hanko hover:bg-red-50 transition cursor-pointer">
+            削除 / Remover
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeHankoModal()" class="px-3 py-1.5 rounded text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              キャンセル / Cancelar
+            </button>
+            <button type="button" onclick="applyHankoStamp()" class="px-4 py-1.5 rounded text-xs font-bold bg-ccj-hanko hover:bg-red-800 text-white transition cursor-pointer">
+              確定 / Aplicar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso na Tela -->
+  <div id="toastBox" class="no-print fixed bottom-4 right-4 z-50 hidden bg-ccj-navy text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+<script>
+  const STORAGE_KEY = 'ccj_relatorio_voluntario_oficial_v4';
+  let activeHankoKey = null;
+  let activeApprovalMode = 'inkan';
+  let isDrawingSig = false;
+  let sigHasDrawn = false;
+  let hankoState = { local: null, central: null, comissao: null };
+  let attachedPhotos = [];
+  let attachedDocs = [];
+
+  const hankoLabels = {
+    local: '地方運営委員会 / Administração Local',
+    central: '中央運営委員会 / Administração Central',
+    comissao: '建設・リフォーム委員会 / Comissão de Construção e Reforma'
+  };
+
+  // Lista oficial de localidades (JP-01-0001 a JP-01-0036)
+  const CCJ_LOCATIONS = [
+    { code: 'JP-01-0001', pt: 'Central Anjo', jp: '安城中央' },
+    { code: 'JP-01-0002', pt: 'Anjo', jp: '安城' },
+    { code: 'JP-01-0003', pt: 'Nagoya', jp: '名古屋' },
+    { code: 'JP-01-0004', pt: 'Toyohashi', jp: '豊橋' },
+    { code: 'JP-01-0005', pt: 'Kashiwa', jp: '柏' },
+    { code: 'JP-01-0006', pt: 'Kakamigahara', jp: '各務原' },
+    { code: 'JP-01-0007', pt: 'Ota', jp: '太田' },
+    { code: 'JP-01-0008', pt: 'Fukuyama', jp: '福山' },
+    { code: 'JP-01-0009', pt: 'Kure', jp: '呉' },
+    { code: 'JP-01-0010', pt: 'Tsukubamirai', jp: 'つくばみらい' },
+    { code: 'JP-01-0011', pt: 'Kameyama', jp: '亀山' },
+    { code: 'JP-01-0012', pt: 'Okaya', jp: '岡谷' },
+    { code: 'JP-01-0013', pt: 'Oita', jp: '大分' },
+    { code: 'JP-01-0014', pt: 'Kurashiki', jp: '倉敷' },
+    { code: 'JP-01-0015', pt: 'Hirakata', jp: '枚方' },
+    { code: 'JP-01-0016', pt: 'Fuji', jp: '富士' },
+    { code: 'JP-01-0017', pt: 'Hamamatsu', jp: '浜松' },
+    { code: 'JP-01-0018', pt: 'Chuo', jp: '中央' },
+    { code: 'JP-01-0019', pt: 'Yaizu', jp: '焼津' },
+    { code: 'JP-01-0020', pt: 'Takaoka', jp: '高岡' },
+    { code: 'JP-01-0021', pt: 'Nagahama', jp: '長浜' },
+    { code: 'JP-01-0022', pt: 'Suzaka', jp: '須坂' },
+    { code: 'JP-01-0023', pt: 'Iwata', jp: '磐田' },
+    { code: 'JP-01-0024', pt: 'Kakegawa', jp: '掛川' },
+    { code: 'JP-01-0025', pt: 'Izumo', jp: '出雲' },
+    { code: 'JP-01-0026', pt: 'Fukui', jp: '福井' },
+    { code: 'JP-01-0027', pt: 'Okinawa', jp: '沖縄' },
+    { code: 'JP-01-0028', pt: 'Aiko-gun', jp: '愛甲郡' },
+    { code: 'JP-01-0029', pt: 'Gamou-gun', jp: '蒲生郡' },
+    { code: 'JP-01-0030', pt: 'Hekinan', jp: '碧南' },
+    { code: 'JP-01-0031', pt: 'Toyota', jp: '豊田' },
+    { code: 'JP-01-0032', pt: 'Suzuka', jp: '鈴鹿' },
+    { code: 'JP-01-0033', pt: 'Matsumoto', jp: '松本' },
+    { code: 'JP-01-0034', pt: 'Sano', jp: '佐野' },
+    { code: 'JP-01-0035', pt: 'Kani', jp: '可児' },
+    { code: 'JP-01-0036', pt: 'Ueda', jp: '上田' }
+  ];
+
+  function populateLocationList() {
+    const datalist = document.getElementById('ccjLocationsList');
+    const select = document.getElementById('location_quick_select');
+    if (!datalist || !select) return;
+
+    datalist.innerHTML = '';
+    select.innerHTML = '<option value="">-- Lista automática (JP-01) --</option>';
+
+    CCJ_LOCATIONS.forEach(item => {
+      const formatted = `${item.code} • ${item.pt} (${item.jp})`;
+
+      const dlOption = document.createElement('option');
+      dlOption.value = formatted;
+      datalist.appendChild(dlOption);
+
+      const selOption = document.createElement('option');
+      selOption.value = formatted;
+      selOption.textContent = formatted;
+      select.appendChild(selOption);
+    });
+  }
+
+  function handleLocationQuickSelect(val) {
+    if (!val) return;
+    const input = document.getElementById('church_location');
+    if (input) {
+      input.value = val;
+      input.dispatchEvent(new Event('change'));
+    }
+  }
+
+  function syncLocationSelectFromInput() {
+    const input = document.getElementById('church_location');
+    const select = document.getElementById('location_quick_select');
+    if (!input || !select) return;
+    const current = input.value.trim();
+    const matched = Array.from(select.options).some(opt => opt.value === current);
+    select.value = matched ? current : '';
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById('toastBox');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatReiwa(dateStr) {
+    if (!dateStr) return '令和 __ 年 __ 月 __ 日';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return '令和 __ 年 __ 月 __ 日';
+    const year = parseInt(parts[0], 10);
+    const month = String(parseInt(parts[1], 10)).padStart(2, '0');
+    const day = String(parseInt(parts[2], 10)).padStart(2, '0');
+    if (year >= 2019) {
+      const reiwaYear = String(year - 2018).padStart(2, '0');
+      return `令和 ${reiwaYear} 年 ${month} 月 ${day} 日`;
+    }
+    return `${year} 年 ${month} 月 ${day} 日`;
+  }
+
+  function handleDateChange(type) {
+    if (type === 'report') {
+      const val = document.getElementById('report_date_picker').value;
+      document.getElementById('reiwa_display').textContent = formatReiwa(val);
+    } else if (type === 'start') {
+      const val = document.getElementById('start_date_picker').value;
+      document.getElementById('start_reiwa_display').textContent = formatReiwa(val);
+    } else if (type === 'end') {
+      const val = document.getElementById('end_date_picker').value;
+      document.getElementById('end_reiwa_display').textContent = formatReiwa(val);
+    }
+  }
+
+  function fillTodayReiwa(silent = false) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const iso = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('report_date_picker').value = iso;
+    handleDateChange('report');
+    if (!silent) showToast('今日の日付を設定しました / Data de hoje aplicada!');
+  }
+
+  function syncApproverName(key, nameVal) {
+    const inputEl = document.getElementById(`approver_name_${key}`);
+    if (inputEl && inputEl.value !== nameVal) inputEl.value = nameVal;
+    if (!hankoState[key]) {
+      hankoState[key] = { mode: 'inkan', name: nameVal, date: '', signatureData: '' };
+    } else {
+      hankoState[key].name = nameVal;
+    }
+    renderHanko(key);
+  }
+
+  function switchApprovalMode(mode) {
+    activeApprovalMode = mode;
+    const tabInkan = document.getElementById('tabModeInkan');
+    const tabSig = document.getElementById('tabModeSignature');
+    const panelInkan = document.getElementById('panelInkan');
+    const panelSig = document.getElementById('panelSignature');
+
+    if (mode === 'inkan') {
+      tabInkan.className = 'py-1.5 px-2 rounded text-xs font-bold bg-ccj-navy text-white cursor-pointer transition';
+      tabSig.className = 'py-1.5 px-2 rounded text-xs font-bold text-ccj-navy hover:bg-white/70 cursor-pointer transition';
+      panelInkan.classList.remove('hidden');
+      panelSig.classList.add('hidden');
+    } else {
+      tabSig.className = 'py-1.5 px-2 rounded text-xs font-bold bg-ccj-navy text-white cursor-pointer transition';
+      tabInkan.className = 'py-1.5 px-2 rounded text-xs font-bold text-ccj-navy hover:bg-white/70 cursor-pointer transition';
+      panelSig.classList.remove('hidden');
+      panelInkan.classList.add('hidden');
+    }
+    updateInkanPreview();
+  }
+
+  function updateInkanPreview() {
+    document.getElementById('inkanPreviewName').textContent = document.getElementById('hankoNameInput').value.trim() || '印';
+    document.getElementById('inkanPreviewDate').textContent = document.getElementById('hankoDateInput').value.trim();
+  }
+
+  function initSignatureCanvas() {
+    const canvas = document.getElementById('signatureCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#0F2C59';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    };
+
+    const startDraw = (e) => {
+      e.preventDefault();
+      isDrawingSig = true;
+      sigHasDrawn = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    };
+
+    const moveDraw = (e) => {
+      if (!isDrawingSig) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    };
+
+    const endDraw = () => { isDrawingSig = false; };
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+  }
+
+  function clearSignaturePad() {
+    const canvas = document.getElementById('signatureCanvas');
+    if (!canvas) return;
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    sigHasDrawn = false;
+  }
+
+  function openApprovalModal(key) {
+    activeHankoKey = key;
+    document.getElementById('hankoModalSubtitle').textContent = hankoLabels[key];
+    const current = hankoState[key];
+    const nameFieldVal = document.getElementById(`approver_name_${key}`)?.value.trim() || '';
+    const now = new Date();
+    const defaultDate = `R${now.getFullYear() - 2018}.${now.getMonth() + 1}.${now.getDate()}`;
+
+    document.getElementById('hankoNameInput').value = (current && current.name) ? current.name : nameFieldVal;
+    document.getElementById('hankoDateInput').value = (current && current.date) ? current.date : defaultDate;
+
+    clearSignaturePad();
+    if (current && current.signatureData) {
+      const canvas = document.getElementById('signatureCanvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        sigHasDrawn = true;
+      };
+      img.src = current.signatureData;
+    }
+
+    document.getElementById('hankoNameInput').oninput = updateInkanPreview;
+    document.getElementById('hankoDateInput').oninput = updateInkanPreview;
+
+    switchApprovalMode((current && current.mode) ? current.mode : 'inkan');
+    document.getElementById('hankoModal').classList.remove('hidden');
+  }
+
+  function closeHankoModal() {
+    document.getElementById('hankoModal').classList.add('hidden');
+    activeHankoKey = null;
+  }
+
+  function applyHankoStamp() {
+    if (!activeHankoKey) return;
+    const name = document.getElementById('hankoNameInput').value.trim();
+    const date = document.getElementById('hankoDateInput').value.trim();
+    const canvas = document.getElementById('signatureCanvas');
+    let sigData = (hankoState[activeHankoKey] && hankoState[activeHankoKey].signatureData) || '';
+
+    if (activeApprovalMode === 'signature') {
+      if (!sigHasDrawn && !sigData) {
+        showToast('電子署名を描画してください / Desenhe a assinatura.');
+        return;
+      }
+      if (sigHasDrawn) sigData = canvas.toDataURL('image/png');
+    } else if (!name) {
+      showToast('氏名を入力してください / Informe o nome para o Inkan.');
+      return;
+    }
+
+    hankoState[activeHankoKey] = { mode: activeApprovalMode, name, date, signatureData: sigData };
+    const nameInput = document.getElementById(`approver_name_${activeHankoKey}`);
+    if (nameInput) nameInput.value = name;
+
+    renderHanko(activeHankoKey);
+    closeHankoModal();
+    showToast(activeApprovalMode === 'signature' ? '電子署名を適用しました / Assinatura aplicada!' : '印鑑を押印しました / Inkan aplicado!');
+  }
+
+  function removeHankoStamp() {
+    if (!activeHankoKey) return;
+    const nameInput = document.getElementById(`approver_name_${activeHankoKey}`);
+    if (nameInput) nameInput.value = '';
+    hankoState[activeHankoKey] = null;
+    renderHanko(activeHankoKey);
+    closeHankoModal();
+    showToast('承認情報を削除しました / Visto removido.');
+  }
+
+  function renderHanko(key) {
+    const el = document.getElementById(`approval_box_${key}`);
+    const caption = document.getElementById(`approval_${key}_caption`);
+    const nameInput = document.getElementById(`approver_name_${key}`);
+    const data = hankoState[key];
+    if (!el || !caption) return;
+
+    if (data && nameInput && nameInput.value !== data.name) {
+      nameInput.value = data.name || '';
+    }
+
+    if (data && data.mode === 'signature' && data.signatureData) {
+      el.className = 'sig-preview-box';
+      el.innerHTML = `<img src="${data.signatureData}" alt="Assinatura digital"><span class="text-[9px] font-semibold text-ccj-navy leading-none mt-0.5">${escapeHtml(data.date || '')}</span>`;
+      caption.textContent = `署名済 / Assinado${data.date ? ` (${data.date})` : ''}`;
+      caption.className = 'text-[11px] font-bold text-ccj-navy text-center';
+    } else if (data && (data.name || data.date)) {
+      el.className = 'hanko-circle stamped';
+      el.innerHTML = `<span class="text-[10px] font-bold tracking-tight leading-none">済 • 印</span><span class="hanko-inner-line"></span><span class="text-xs font-extrabold leading-tight px-1 truncate max-w-full">${escapeHtml(data.name || '印')}</span><span class="hanko-inner-line"></span><span class="text-[9px] font-semibold leading-none">${escapeHtml(data.date || '')}</span>`;
+      caption.textContent = `押印済 / Inkan${data.date ? ` (${data.date})` : ''}`;
+      caption.className = 'text-[11px] font-bold text-ccj-hanko text-center';
+    } else {
+      el.className = 'hanko-circle';
+      el.innerHTML = `<span class="text-xs font-bold">印 / 署名</span><span class="text-[10px]">Visto</span>`;
+      caption.textContent = '未承認 / Pendente';
+      caption.className = 'text-[11px] text-slate-500 text-center';
+    }
+  }
+
+  function addOccurrenceRow(timeVal = '', descVal = '', actionVal = '') {
+    const tbody = document.getElementById('occurrencesBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="p-1.5 border-r border-ccj-border"><input type="time" value="${escapeHtml(timeVal)}" class="occ-time w-full px-1.5 py-1 border border-ccj-border rounded"></td>
+      <td class="p-1.5 border-r border-ccj-border"><input type="text" value="${escapeHtml(descVal)}" placeholder="Ocorrência / 記録" class="occ-desc w-full px-2 py-1 border border-ccj-border rounded"></td>
+      <td class="p-1.5 border-r border-ccj-border"><input type="text" value="${escapeHtml(actionVal)}" placeholder="Providência / 対応" class="occ-action w-full px-2 py-1 border border-ccj-border rounded"></td>
+      <td class="no-print p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-ccj-hanko font-bold px-1.5 cursor-pointer">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  function handleDocFiles(event) {
+    const files = Array.from(event.target.files || []);
+    files.forEach(f => attachedDocs.push(f.name));
+    renderDocs();
+    event.target.value = '';
+  }
+
+  function renderDocs() {
+    const ul = document.getElementById('docList');
+    if (!attachedDocs.length) {
+      ul.innerHTML = '<li class="text-slate-400 italic">Nenhum documento anexado / 添付書類なし</li>';
+      return;
+    }
+    ul.innerHTML = attachedDocs.map((name, idx) => `
+      <li class="flex items-center justify-between bg-ccj-ice px-2.5 py-1 rounded border border-ccj-border">
+        <span class="truncate">${escapeHtml(name)}</span>
+        <button type="button" onclick="attachedDocs.splice(${idx},1);renderDocs()" class="no-print text-ccj-hanko font-bold ml-2 cursor-pointer">✕</button>
+      </li>
+    `).join('');
+  }
+
+  function handlePhotoFiles(event) {
+    const files = Array.from(event.target.files || []);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        attachedPhotos.push({ src: e.target.result, caption: file.name });
+        renderPhotos();
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function renderPhotos() {
+    const grid = document.getElementById('photoGrid');
+    if (!attachedPhotos.length) {
+      grid.innerHTML = '<p id="photoEmptyMsg" class="col-span-full text-xs text-slate-400 italic text-center py-4">Nenhuma foto anexada / 添付写真なし</p>';
+      return;
+    }
+    grid.innerHTML = attachedPhotos.map((p, i) => `
+      <div class="border border-ccj-border rounded p-2 bg-ccj-ice/40 flex flex-col gap-1.5">
+        <div class="relative">
+          <img src="${p.src}" alt="Foto" class="w-full h-40 object-cover rounded border border-ccj-border">
+          <button type="button" onclick="attachedPhotos.splice(${i},1);renderPhotos()" class="no-print absolute top-1.5 right-1.5 bg-red-700 text-white text-xs font-bold px-2 py-0.5 rounded cursor-pointer">✕</button>
+        </div>
+        <input type="text" value="${escapeHtml(p.caption)}" oninput="attachedPhotos[${i}].caption=this.value" placeholder="Legenda / キャプション" class="w-full px-2 py-1 text-xs bg-white border border-ccj-border rounded">
+      </div>
+    `).join('');
+  }
+
+  function saveDraft() {
+    try {
+      const fields = {};
+      document.querySelectorAll('[data-persist]').forEach(el => { fields[el.id] = el.value; });
+      const checkedRadio = document.querySelector('input[name="insurance_status"]:checked');
+      const occurrences = Array.from(document.querySelectorAll('#occurrencesBody tr')).map(tr => ({
+        time: tr.querySelector('.occ-time')?.value || '',
+        desc: tr.querySelector('.occ-desc')?.value || '',
+        action: tr.querySelector('.occ-action')?.value || ''
+      }));
+
+      const payload = {
+        report_date: document.getElementById('report_date_picker').value,
+        start_date: document.getElementById('start_date_picker').value,
+        end_date: document.getElementById('end_date_picker').value,
+        fields,
+        insurance_status: checkedRadio ? checkedRadio.value : '',
+        occurrences,
+        hankoState,
+        attachedDocs,
+        attachedPhotos
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      showToast('下書きを保存しました / Rascunho salvo!');
+    } catch (err) {
+      showToast('保存エラー / Erro ao salvar rascunho.');
+    }
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      document.getElementById('occurrencesBody').innerHTML = '';
+      if (!raw) {
+        fillTodayReiwa(true);
+        addOccurrenceRow();
+        return;
+      }
+      const data = JSON.parse(raw);
+      if (data.report_date) {
+        document.getElementById('report_date_picker').value = data.report_date;
+        handleDateChange('report');
+      } else {
+        fillTodayReiwa(true);
+      }
+      if (data.start_date) {
+        document.getElementById('start_date_picker').value = data.start_date;
+        handleDateChange('start');
+      }
+      if (data.end_date) {
+        document.getElementById('end_date_picker').value = data.end_date;
+        handleDateChange('end');
+      }
+      Object.entries(data.fields || {}).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+      if (data.insurance_status) {
+        const radio = document.querySelector(`input[name="insurance_status"][value="${data.insurance_status}"]`);
+        if (radio) radio.checked = true;
+      }
+      syncLocationSelectFromInput();
+      if (Array.isArray(data.occurrences) && data.occurrences.length) {
+        data.occurrences.forEach(o => addOccurrenceRow(o.time, o.desc, o.action));
+      } else {
+        addOccurrenceRow();
+      }
+      hankoState = data.hankoState || { local: null, central: null, comissao: null };
+      ['local', 'central', 'comissao'].forEach(renderHanko);
+      attachedDocs = Array.isArray(data.attachedDocs) ? data.attachedDocs : [];
+      renderDocs();
+      attachedPhotos = Array.isArray(data.attachedPhotos) ? data.attachedPhotos : [];
+      renderPhotos();
+    } catch (err) {
+      fillTodayReiwa(true);
+      addOccurrenceRow();
+    }
+  }
+
+  function clearForm() {
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(el => { el.value = ''; });
+    document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+    ['start_reiwa_display', 'end_reiwa_display'].forEach(id => {
+      document.getElementById(id).textContent = '令和 __ 年 __ 月 __ 日';
+    });
+    hankoState = { local: null, central: null, comissao: null };
+    ['local', 'central', 'comissao'].forEach(renderHanko);
+    attachedDocs = [];
+    renderDocs();
+    attachedPhotos = [];
+    renderPhotos();
+    document.getElementById('occurrencesBody').innerHTML = '';
+    addOccurrenceRow();
+    fillTodayReiwa(true);
+    showToast('フォームをクリアしました / Formulário limpo!');
+  }
+
+  function exportToWord() {
+    const formatHankoWord = (key) => {
+      const h = hankoState[key];
+      const nameTxt = escapeHtml(document.getElementById(`approver_name_${key}`)?.value || (h && h.name) || '');
+      if (!h || (!h.name && !h.signatureData && !h.date)) {
+        return `<div style="color:#64748B; font-size:8.5pt;">氏名: ${nameTxt || '＿＿＿＿＿＿'}<br>（ 印 / 署名 ）</div>`;
+      }
+      if (h.mode === 'signature' && h.signatureData) {
+        return `<div style="font-size:8.5pt; color:#0F2C59;">
+          <div><strong>氏名:</strong> ${nameTxt || '—'}</div>
+          <img src="${h.signatureData}" height="34" style="max-height:34px; width:auto; margin-top:2px;"><br>
+          <span style="font-size:7.5pt; color:#475569;">${escapeHtml(h.date || '')}</span>
+        </div>`;
+      }
+      return `<div style="font-size:8.5pt;">
+        <div style="margin-bottom:3px; color:#0F2C59;"><strong>氏名:</strong> ${nameTxt || '—'}</div>
+        <div style="display:inline-block; border:2px solid #B91C1C; color:#B91C1C; padding:3px 7px; border-radius:4px; font-weight:bold; font-size:8pt;">
+          済 • 印<br>${escapeHtml(h.name || '印')}<br><span style="font-size:7pt;">${escapeHtml(h.date || '')}</span>
+        </div>
+      </div>`;
+    };
+
+    const occRows = Array.from(document.querySelectorAll('#occurrencesBody tr')).map(tr => `
+      <tr>
+        <td style="border:1px solid #CBD5E1; padding:5px;">${escapeHtml(tr.querySelector('.occ-time')?.value || '')}</td>
+        <td style="border:1px solid #CBD5E1; padding:5px;">${escapeHtml(tr.querySelector('.occ-desc')?.value || '')}</td>
+        <td style="border:1px solid #CBD5E1; padding:5px;">${escapeHtml(tr.querySelector('.occ-action')?.value || '')}</td>
+      </tr>
+    `).join('');
+
+    const checkedInsurance = document.querySelector('input[name="insurance_status"]:checked')?.value || '—';
+
+    const htmlDoc = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>奉仕作業日報</title>
+      <style>
+        body { font-family: 'Meiryo', 'Inter', sans-serif; color: #0F172A; font-size: 10pt; }
+        .sec-bar { background: #0F2C59; color: #FFFFFF; padding: 5px 8px; font-weight: bold; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #CBD5E1; padding: 6px; vertical-align: top; }
+        th { background: #F4F7FA; color: #0F2C59; text-align: left; }
+      </style></head>
+      <body>
+        <h2>奉仕作業日報 / RELATÓRIO DIÁRIO DE TRABALHO VOLUNTÁRIO</h2>
+        <p><strong>日付（和暦）:</strong> ${escapeHtml(document.getElementById('reiwa_display').textContent)}</p>
+        <div class="sec-bar">1. 活動内容および決議事項 / IDENTIFICAÇÃO</div>
+        <table>
+          <tr><th style="width:28%;">教会・所在地 / Igreja / Localidade</th><td>${escapeHtml(document.getElementById('church_location').value)}</td></tr>
+          <tr><th>活動内容 / Atividade</th><td>${escapeHtml(document.getElementById('activity_desc').value)}</td></tr>
+          <tr><th>決議事項 / Deliberação</th><td>${escapeHtml(document.getElementById('deliberation_notes').value)}</td></tr>
+        </table>
+        <div class="sec-bar">2. 活動期間 / PERÍODO</div>
+        <table>
+          <tr><th>活動開始日</th><td>${escapeHtml(document.getElementById('start_reiwa_display').textContent)}</td></tr>
+          <tr><th>完了予定日</th><td>${escapeHtml(document.getElementById('end_reiwa_display').textContent)}</td></tr>
+        </table>
+        <div class="sec-bar">3. 保険適用 / SEGURO</div>
+        <p>${escapeHtml(checkedInsurance)} — ${escapeHtml(document.getElementById('insurance_notes').value)}</p>
+        <div class="sec-bar">4. 責任者・参加者 / RESPONSÁVEIS E PARTICIPANTES</div>
+        <table>
+          <tr><th>作業責任者</th><td>${escapeHtml(document.getElementById('leader_name').value)}</td></tr>
+          <tr><th>参加者数</th><td>${escapeHtml(document.getElementById('participants_count').value)}</td></tr>
+          <tr><th>参加者氏名</th><td>${escapeHtml(document.getElementById('participants_names').value)}</td></tr>
+        </table>
+        <div class="sec-bar">5. 承認・署名・印鑑 / VISTOS, ASSINATURA E INKAN</div>
+        <table>
+          <tr>
+            <th style="width:33.3%; text-align:center;">地方運営委員会<br>Administração Local</th>
+            <th style="width:33.3%; text-align:center;">中央運営委員会<br>Administração Central</th>
+            <th style="width:33.3%; text-align:center;">建設・リフォーム委員会<br>Comissão de Construção e Reforma</th>
+          </tr>
+          <tr>
+            <td style="text-align:center;">${formatHankoWord('local')}</td>
+            <td style="text-align:center;">${formatHankoWord('central')}</td>
+            <td style="text-align:center;">${formatHankoWord('comissao')}</td>
+          </tr>
+        </table>
+        <div class="sec-bar">6. 特記事項・記録 / OCORRÊNCIAS</div>
+        <table>
+          <thead><tr><th>時刻</th><th>内容</th><th>対応</th></tr></thead>
+          <tbody>${occRows}</tbody>
+        </table>
+      </body></html>
+    `;
+
+    const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Relatorio_Trabalho_Voluntario.doc';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Word (.doc) ファイルを出力しました / Word baixado!');
+  }
+
+  function triggerPrint() {
+    // Safari/iOS: chamar a impressão diretamente no gesto do usuário
+    // evita bloqueio de pop-up e mantém a página no mesmo contexto.
+    document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], input[type="time"]').forEach(el => {
+      el.setAttribute('value', el.value);
+    });
+    document.querySelectorAll('textarea').forEach(ta => {
+      ta.textContent = ta.value;
+    });
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      if (r.checked) r.setAttribute('checked', 'checked');
+      else r.removeAttribute('checked');
+    });
+
+    try {
+      window.print();
+    } catch (err) {
+      showToast('Abra esta página no Safari para gerar o PDF / Safariで開いてPDFを作成してください。');
+    }
+  }
+
+  function openPrintableFallback() {
+    const sheet = document.getElementById('reportSheet');
+    if (!sheet) return false;
+    const printWin = window.open('', '_blank');
+    if (!printWin) {
+      showToast('Pop-up bloqueado. Vou tentar imprimir nesta página. / ポップアップがブロックされました。');
+      return false;
+    }
+    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map(node => node.outerHTML)
+      .join('\n');
+
+    printWin.document.open();
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8">
+        <title>奉仕作業日報 - Imprimir</title>
+        ${styles}
+        <style>
+          body { background: #fff !important; padding: 12px !important; }
+          .no-print { display: none !important; }
+        </style>
+      </head>
+      <body>
+        ${sheet.outerHTML}
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              window.print();
+            }, 250);
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    printWin.document.close();
+    return true;
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    populateLocationList();
+    initSignatureCanvas();
+    loadDraft();
+  });
+</script>
+</body>
+</html>
