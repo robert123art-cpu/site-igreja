@@ -1044,10 +1044,11 @@ function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 
 function dedupeSigaUnits(rows){
  const seen=new Set(),out=[];
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLocaleLowerCase('pt-BR').replace(/\\s+/g,' ');
  (rows||[]).forEach(u=>{
-  const norm=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLocaleLowerCase('pt-BR').replace(/\\s+/g,' ');
-  const key=[norm(u.unit_type),norm(u.name),norm(u.japanese_name)].join('|');
-  if(!norm(u.name)&&!norm(u.code))return;
+  const name=norm(u.name),jp=norm(u.japanese_name),code=norm(u.code);
+  if(!name&&!jp&&!code)return;
+  const key=[norm(u.unit_type),name||jp].join('|');
   if(seen.has(key))return;
   seen.add(key);out.push(u);
  });
