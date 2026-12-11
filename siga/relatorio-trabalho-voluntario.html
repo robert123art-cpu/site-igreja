@@ -240,15 +240,12 @@
             教会・所在地 <span class="block text-[11px] font-normal text-ccj-slate">Igreja / Localidade</span>
           </div>
           <div class="sm:col-span-3 p-2 bg-white space-y-1.5">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="church_location" data-persist list="ccjLocationsList" oninput="syncLocationSelectFromInput()" placeholder="Digite ou selecione na lista automática (Ex.: JP-01-0001 • Central Anjo / 安城中央)" class="flex-1 px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
-              <select id="location_quick_select" onchange="handleLocationQuickSelect(this.value)" aria-label="Lista automática de igrejas e localidades" class="no-print sm:w-64 px-2.5 py-1.5 text-xs bg-ccj-ice border border-ccj-border rounded text-ccj-navy font-medium focus:outline-none focus:border-ccj-navy">
-                <option value="">-- Lista automática (JP-01) --</option>
-              </select>
+            <div>
+              <input type="text" id="church_location" data-persist list="ccjLocationsList" placeholder="Digite ou selecione uma igreja/localidade (JP-01)" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+              <datalist id="ccjLocationsList"></datalist>
             </div>
-            <datalist id="ccjLocationsList"></datalist>
             <p class="no-print text-[11px] text-slate-500">
-              自動リストから選択するか、教会・所在地を自由に入力できます / Selecione na lista automática ou digite a igreja/localidade.
+              自動候補から選択、または直接入力できます / Escolha uma sugestão da lista ou digite diretamente.
             </p>
           </div>
         </div>
@@ -613,42 +610,13 @@
 
   function populateLocationList() {
     const datalist = document.getElementById('ccjLocationsList');
-    const select = document.getElementById('location_quick_select');
-    if (!datalist || !select) return;
-
+    if (!datalist) return;
     datalist.innerHTML = '';
-    select.innerHTML = '<option value="">-- Lista automática (JP-01) --</option>';
-
     CCJ_LOCATIONS.forEach(item => {
-      const formatted = `${item.code} • ${item.pt} (${item.jp})`;
-
-      const dlOption = document.createElement('option');
-      dlOption.value = formatted;
-      datalist.appendChild(dlOption);
-
-      const selOption = document.createElement('option');
-      selOption.value = formatted;
-      selOption.textContent = formatted;
-      select.appendChild(selOption);
+      const option = document.createElement('option');
+      option.value = `${item.code} • ${item.pt} (${item.jp})`;
+      datalist.appendChild(option);
     });
-  }
-
-  function handleLocationQuickSelect(val) {
-    if (!val) return;
-    const input = document.getElementById('church_location');
-    if (input) {
-      input.value = val;
-      input.dispatchEvent(new Event('change'));
-    }
-  }
-
-  function syncLocationSelectFromInput() {
-    const input = document.getElementById('church_location');
-    const select = document.getElementById('location_quick_select');
-    if (!input || !select) return;
-    const current = input.value.trim();
-    const matched = Array.from(select.options).some(opt => opt.value === current);
-    select.value = matched ? current : '';
   }
 
   function showToast(msg) {
