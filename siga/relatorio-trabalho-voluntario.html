@@ -858,7 +858,19 @@
 
   function handleDocFiles(event) {
     const files = Array.from(event.target.files || []);
-    files.forEach(f => attachedDocs.push(f.name));
+    files.forEach(file => {
+      attachedDocs.push(file.name);
+      // Se o arquivo anexado for uma imagem (JPG, PNG, HEIC etc.),
+      // também a inclui na seção de fotografias para aparecer na impressão.
+      if (file.type && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          attachedPhotos.push({ src: e.target.result, caption: file.name });
+          renderPhotos();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
     renderDocs();
     event.target.value = '';
   }
@@ -990,9 +1002,7 @@
     localStorage.removeItem(STORAGE_KEY);
     document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(el => { el.value = ''; });
     document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
-    ['start_reiwa_display', 'end_reiwa_display'].forEach(id => {
-      document.getElementById(id).textContent = '令和 __ 年 __ 月 __ 日';
-    });
+    // Os campos de data agora mostram somente o seletor, sem caixas de data duplicadas.
     hankoState = { local: null, central: null, comissao: null };
     ['local', 'central', 'comissao'].forEach(renderHanko);
     attachedDocs = [];
@@ -1107,17 +1117,20 @@
       if (r.checked) r.setAttribute('checked', 'checked');
       else r.removeAttribute('checked');
     });
-    const photos = Array.from(document.querySelectorAll('#photoGrid img'));
     try {
-      await Promise.all(photos.map(img => {
-        if (img.complete && img.naturalWidth > 0) return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
-        return new Promise(resolve => {
-          img.addEventListener('load', resolve, { once: true });
-          img.addEventListener('error', resolve, { once: true });
-          setTimeout(resolve, 4000);
-        });
-      }));
-      requestAnimationFrame(() => setTimeout(() => window.print(), 150));
+      const photos = Array.from(document.querySelectorAll('#photoGrid img'));
+      await Promise.all(photos.map(img => new Promise(resolve => {
+        if (img.complete && img.naturalWidth > 0) {
+          (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(resolve);
+          return;
+        }
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+        setTimeout(resolve, 8000);
+      })));
+      // Dá ao Safari tempo para aplicar o layout de impressão após decodificar as fotos.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 500))));
+      window.print();
     } catch (err) {
       showToast('Não foi possível preparar as fotografias. Tente novamente / 写真を準備できませんでした。');
     }
