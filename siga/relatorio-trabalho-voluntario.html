@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>奉仕作業日報 • Relatório Diário de Trabalho Voluntário</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   tailwind.config = {
@@ -203,6 +204,33 @@
       </div>
     </div>
   </header>
+
+  
+  <!-- Acesso e sincronização segura SIGA-JP -->
+  <section id="cloudAccessPanel" class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-lg shadow-md border border-slate-200 p-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="font-bold text-ccj-navy text-sm">SIGA-JP • Acesso e relatórios online</h2>
+        <p id="cloudStatus" class="text-xs text-slate-600 mt-1">Entre com seu ID de membro ou com a conta administrativa.</p>
+      </div>
+      <div id="signedInInfo" class="hidden text-xs text-emerald-800 font-semibold"></div>
+    </div>
+    <div id="cloudLoginFields" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+      <input id="cloudLoginId" autocomplete="username" placeholder="ID do membro / E-mail do administrador" class="border border-slate-300 rounded px-3 py-2 text-sm">
+      <input id="cloudLoginPassword" type="password" autocomplete="current-password" placeholder="Senha" class="border border-slate-300 rounded px-3 py-2 text-sm">
+      <div class="flex gap-2">
+        <button type="button" onclick="cloudLogin('member')" class="flex-1 rounded bg-ccj-navy text-white text-xs font-bold px-3 py-2">Entrar como membro</button>
+        <button type="button" onclick="cloudLogin('admin')" class="flex-1 rounded bg-blue-700 text-white text-xs font-bold px-3 py-2">Administrador</button>
+      </div>
+    </div>
+    <div id="cloudActions" class="hidden flex flex-wrap gap-2 mt-3">
+      <button type="button" onclick="saveReportOnline()" class="rounded bg-emerald-700 text-white text-xs font-bold px-3 py-2">Enviar relatório online</button>
+      <button type="button" onclick="loadCloudReports()" class="rounded bg-blue-700 text-white text-xs font-bold px-3 py-2">Meus relatórios</button>
+      <button type="button" onclick="cloudLogout()" class="rounded bg-slate-600 text-white text-xs font-bold px-3 py-2">Sair</button>
+    </div>
+    <div id="cloudReports" class="hidden mt-3 border-t border-slate-200 pt-3"></div>
+    <p class="text-[11px] text-slate-500 mt-3">Os relatórios e anexos ficam privados. Cada membro consulta apenas os próprios registros; os três administradores autorizados podem consultar todos.</p>
+  </section>
 
   <!-- Folha A4 Principal -->
   <main id="reportSheet" class="a4-sheet rounded-lg p-4 sm:p-8">
@@ -546,6 +574,22 @@
   let hankoState = { local: null, central: null, comissao: null };
   let attachedPhotos = [];
   let attachedDocs = [];
+  let attachedDocFiles = [];
+  let cloudCurrentUser = null;
+  let cloudIsAdmin = false;
+  let cloudReportBusy = false;
+
+  const SUPABASE_URL = 'https://uoapmjwdwtpltnxvmniy.supabase.co';
+  const SUPABASE_PUBLIC_KEY = 'sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D';
+  const MEMBER_AUTH_URL = `${SUPABASE_URL}/functions/v1/ccj-member-auth`;
+  const VOLUNTEER_ADMIN_IDS = new Set([
+    '09ce87fb-ee13-44a5-9975-b32542169527',
+    '2795f0ac-e6fa-4990-a275-b0e28767f5fb',
+    '9ecd0144-fb9e-440b-94b1-0248f7be6e2f'
+  ]);
+  const cloudSupabase = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
 
   const hankoLabels = {
     local: '地方運営委員会 / Administração Local',
@@ -602,6 +646,254 @@
       option.value = `${item.code} • ${item.pt} (${item.jp})`;
       datalist.appendChild(option);
     });
+  }
+
+
+  function cloudSetStatus(message, isError = false) {
+    const el = document.getElementById('cloudStatus');
+    if (el) {
+      el.textContent = message;
+      el.className = 'text-xs mt-1 ' + (isError ? 'text-red-700' : 'text-slate-600');
+    }
+  }
+
+  async function cloudLogin(mode) {
+    if (!cloudSupabase) return cloudSetStatus('Não foi possível iniciar o acesso seguro. Atualize a página.', true);
+    const username = document.getElementById('cloudLoginId').value.trim();
+    const password = document.getElementById('cloudLoginPassword').value;
+    if (!username || !password) return cloudSetStatus('Informe o ID/e-mail e a senha.', true);
+    cloudSetStatus('Verificando acesso…');
+    try {
+      let session = null;
+      if (mode === 'member') {
+        const response = await fetch(MEMBER_AUTH_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLIC_KEY },
+          body: JSON.stringify({ action: 'login', username, password })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.session) throw new Error(result.error || 'ID ou senha incorretos.');
+        const { data, error } = await cloudSupabase.auth.setSession({
+          access_token: result.session.access_token,
+          refresh_token: result.session.refresh_token
+        });
+        if (error) throw error;
+        session = data.session;
+        if (result.must_change_password) {
+          cloudSetStatus('A senha provisória precisa ser alterada no acesso SIGA antes de enviar relatórios.', true);
+          await cloudSupabase.auth.signOut();
+          return;
+        }
+      } else {
+        const { data, error } = await cloudSupabase.auth.signInWithPassword({ email: username, password });
+        if (error) throw error;
+        session = data.session;
+      }
+      const { data: userData, error: userError } = await cloudSupabase.auth.getUser();
+      if (userError || !userData.user || userData.user.id !== session.user.id) throw new Error('Não foi possível confirmar a identidade.');
+      cloudCurrentUser = userData.user;
+      cloudIsAdmin = VOLUNTEER_ADMIN_IDS.has(cloudCurrentUser.id);
+      if (mode === 'admin' && !cloudIsAdmin) {
+        await cloudSupabase.auth.signOut();
+        cloudCurrentUser = null;
+        throw new Error('Esta conta não está autorizada como administrador deste relatório.');
+      }
+      document.getElementById('cloudLoginFields').classList.add('hidden');
+      document.getElementById('cloudActions').classList.remove('hidden');
+      document.getElementById('signedInInfo').classList.remove('hidden');
+      document.getElementById('signedInInfo').textContent = (cloudIsAdmin ? 'Administrador autorizado' : 'Membro conectado') + ' • ' + (userData.user.user_metadata?.full_name || userData.user.email || username);
+      cloudSetStatus(cloudIsAdmin ? 'Acesso administrativo confirmado.' : 'Acesso individual confirmado. Você verá somente seus relatórios.');
+      await loadCloudReports();
+    } catch (error) {
+      cloudSetStatus(error.message || 'Falha no login. Tente novamente.', true);
+    }
+  }
+
+  async function cloudLogout() {
+    if (cloudSupabase) await cloudSupabase.auth.signOut();
+    cloudCurrentUser = null;
+    cloudIsAdmin = false;
+    document.getElementById('cloudLoginFields').classList.remove('hidden');
+    document.getElementById('cloudActions').classList.add('hidden');
+    document.getElementById('signedInInfo').classList.add('hidden');
+    document.getElementById('cloudReports').classList.add('hidden');
+    cloudSetStatus('Você saiu do acesso online.');
+  }
+
+  function collectCloudReportData() {
+    const fields = {};
+    document.querySelectorAll('[data-persist]').forEach(el => { fields[el.id] = el.value; });
+    const checkedRadio = document.querySelector('input[name="insurance_status"]:checked');
+    const occurrences = Array.from(document.querySelectorAll('#occurrencesBody tr')).map(tr => ({
+      time: tr.querySelector('.occ-time')?.value || '',
+      desc: tr.querySelector('.occ-desc')?.value || '',
+      action: tr.querySelector('.occ-action')?.value || ''
+    }));
+    return {
+      report_date: document.getElementById('report_date_picker').value || null,
+      start_date: document.getElementById('start_date_picker').value || null,
+      end_date: document.getElementById('end_date_picker').value || null,
+      fields,
+      insurance_status: checkedRadio ? checkedRadio.value : '',
+      occurrences,
+      hankoState,
+      attachedDocs: attachedDocs.slice(),
+      photos: attachedPhotos.map(p => ({ caption: p.caption || '' }))
+    };
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mime = (parts[0].match(/data:([^;]+)/) || [,'application/octet-stream'])[1];
+    const binary = atob(parts[1] || '');
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  function safeCloudFileName(name) {
+    return String(name || 'arquivo').normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'arquivo';
+  }
+
+  async function uploadCloudFile(path, fileOrBlob, contentType) {
+    const { error } = await cloudSupabase.storage.from('volunteer-reports').upload(path, fileOrBlob, {
+      contentType: contentType || fileOrBlob.type || 'application/octet-stream',
+      upsert: false
+    });
+    if (error) throw error;
+    return path;
+  }
+
+  async function saveReportOnline() {
+    if (!cloudCurrentUser) return cloudSetStatus('Entre primeiro para enviar o relatório.', true);
+    if (cloudReportBusy) return;
+    cloudReportBusy = true;
+    cloudSetStatus('Preparando relatório e anexos para envio…');
+    try {
+      const reportId = crypto.randomUUID();
+      const reportData = collectCloudReportData();
+      const attachmentRecords = [];
+      for (let i = 0; i < attachedPhotos.length; i++) {
+        const photo = attachedPhotos[i];
+        if (!photo.src || !photo.src.startsWith('data:')) continue;
+        const blob = dataUrlToBlob(photo.src);
+        if (blob.size > 10 * 1024 * 1024) throw new Error('Uma fotografia excede o limite de 10 MB.');
+        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        const path = cloudCurrentUser.id + '/' + reportId + '/foto-' + (i + 1) + '.' + safeCloudFileName(ext);
+        await uploadCloudFile(path, blob, blob.type);
+        attachmentRecords.push({ kind: 'photo', path, caption: photo.caption || '' });
+      }
+      for (let i = 0; i < attachedDocFiles.length; i++) {
+        const file = attachedDocFiles[i];
+        if (file.size > 10 * 1024 * 1024) throw new Error('O arquivo ' + file.name + ' excede o limite de 10 MB.');
+        const path = cloudCurrentUser.id + '/' + reportId + '/doc-' + (i + 1) + '-' + safeCloudFileName(file.name);
+        await uploadCloudFile(path, file, file.type);
+        attachmentRecords.push({ kind: 'document', path, name: file.name, mime: file.type || 'application/octet-stream' });
+      }
+      reportData.attachments = attachmentRecords;
+      const { error } = await cloudSupabase.from('siga_volunteer_reports').insert({
+        id: reportId,
+        created_by: cloudCurrentUser.id,
+        church_location: document.getElementById('church_location').value.trim(),
+        report_date: reportData.report_date,
+        report_data: reportData
+      });
+      if (error) throw error;
+      attachedDocFiles = [];
+      cloudSetStatus('Relatório enviado e salvo com segurança. Código: ' + reportId);
+      await loadCloudReports();
+    } catch (error) {
+      cloudSetStatus('Não foi possível enviar: ' + (error.message || 'erro inesperado') + '. Verifique a conexão e tente novamente.', true);
+    } finally {
+      cloudReportBusy = false;
+    }
+  }
+
+  async function loadCloudReports() {
+    if (!cloudCurrentUser) return;
+    const panel = document.getElementById('cloudReports');
+    panel.classList.remove('hidden');
+    panel.innerHTML = '<p class="text-xs text-slate-500">Carregando relatórios…</p>';
+    try {
+      let query = cloudSupabase.from('siga_volunteer_reports')
+        .select('id,church_location,report_date,created_at,created_by')
+        .order('created_at', { ascending: false }).limit(100);
+      if (!cloudIsAdmin) query = query.eq('created_by', cloudCurrentUser.id);
+      const { data, error } = await query;
+      if (error) throw error;
+      if (!data?.length) {
+        panel.innerHTML = '<p class="text-xs text-slate-500">Nenhum relatório online encontrado. / オンライン報告はありません。</p>';
+        return;
+      }
+      panel.innerHTML = '<h3 class="text-xs font-bold text-ccj-navy mb-2">' +
+        (cloudIsAdmin ? 'Todos os relatórios (até 100 mais recentes)' : 'Meus relatórios') +
+        '</h3><div class="space-y-2">' + data.map(row => `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-slate-200 rounded p-2">
+            <div class="min-w-0"><p class="text-xs font-semibold text-slate-800">${escapeHtml(row.church_location || 'Localidade não informada')}</p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(row.report_date || 'Sem data')} • ${escapeHtml(new Date(row.created_at).toLocaleString('ja-JP'))}</p></div>
+            <button type="button" onclick="openCloudReport('${row.id}')" class="rounded bg-blue-700 text-white text-xs px-3 py-1.5 font-semibold">Abrir</button>
+          </div>`).join('') + '</div>';
+    } catch (error) {
+      panel.innerHTML = '<p class="text-xs text-red-700">Falha ao consultar: ' + escapeHtml(error.message || 'erro') + '</p>';
+    }
+  }
+
+  async function openCloudReport(reportId) {
+    if (!cloudCurrentUser) return;
+    cloudSetStatus('Abrindo relatório…');
+    try {
+      const { data: row, error } = await cloudSupabase.from('siga_volunteer_reports')
+        .select('id,report_data').eq('id', reportId).single();
+      if (error) throw error;
+      const data = row.report_data || {};
+      document.getElementById('occurrencesBody').innerHTML = '';
+      if (data.report_date) document.getElementById('report_date_picker').value = data.report_date;
+      if (data.start_date) document.getElementById('start_date_picker').value = data.start_date;
+      if (data.end_date) document.getElementById('end_date_picker').value = data.end_date;
+      Object.entries(data.fields || {}).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value ?? '';
+      });
+      if (data.insurance_status) {
+        const radio = document.querySelector('input[name="insurance_status"][value="' + CSS.escape(data.insurance_status) + '"]');
+        if (radio) radio.checked = true;
+      }
+      (data.occurrences || []).forEach(o => addOccurrenceRow(o.time, o.desc, o.action));
+      if (!data.occurrences?.length) addOccurrenceRow();
+      hankoState = data.hankoState || { local: null, central: null, comissao: null };
+      ['local', 'central', 'comissao'].forEach(renderHanko);
+      attachedDocs = (data.attachments || []).filter(a => a.kind === 'document').map(a => a.name || a.path.split('/').pop());
+      attachedDocFiles = [];
+      renderDocs();
+      attachedPhotos = [];
+      for (const attachment of (data.attachments || []).filter(a => a.kind === 'photo')) {
+        const { data: signed, error: signedError } = await cloudSupabase.storage.from('volunteer-reports').createSignedUrl(attachment.path, 3600);
+        if (signedError) throw signedError;
+        attachedPhotos.push({ src: signed.signedUrl, caption: attachment.caption || '' });
+      }
+      renderPhotos();
+      ['report', 'start', 'end'].forEach(handleDateChange);
+      cloudSetStatus('Relatório carregado. Para preservar o original, use Salvar como rascunho ou faça um novo envio.');
+      document.getElementById('reportSheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      cloudSetStatus('Não foi possível abrir o relatório: ' + (error.message || 'erro'), true);
+    }
+  }
+
+  async function restoreCloudSession() {
+    if (!cloudSupabase) return cloudSetStatus('Biblioteca de acesso não carregada. Verifique a conexão.', true);
+    const { data } = await cloudSupabase.auth.getSession();
+    if (!data.session) return;
+    const { data: userData } = await cloudSupabase.auth.getUser();
+    if (!userData.user) return;
+    cloudCurrentUser = userData.user;
+    cloudIsAdmin = VOLUNTEER_ADMIN_IDS.has(cloudCurrentUser.id);
+    document.getElementById('cloudLoginFields').classList.add('hidden');
+    document.getElementById('cloudActions').classList.remove('hidden');
+    document.getElementById('signedInInfo').classList.remove('hidden');
+    document.getElementById('signedInInfo').textContent = (cloudIsAdmin ? 'Administrador autorizado' : 'Membro conectado') + ' • ' + (cloudCurrentUser.user_metadata?.full_name || cloudCurrentUser.email || '');
+    cloudSetStatus('Sessão segura restaurada.');
+    await loadCloudReports();
   }
 
   function showToast(msg) {
@@ -858,6 +1150,7 @@
 
   function handleDocFiles(event) {
     const files = Array.from(event.target.files || []);
+    attachedDocFiles.push(...files);
     files.forEach(file => {
       attachedDocs.push(file.name);
       // Se o arquivo anexado for uma imagem (JPG, PNG, HEIC etc.),
@@ -989,6 +1282,7 @@
       hankoState = data.hankoState || { local: null, central: null, comissao: null };
       ['local', 'central', 'comissao'].forEach(renderHanko);
       attachedDocs = Array.isArray(data.attachedDocs) ? data.attachedDocs : [];
+      attachedDocFiles = [];
       renderDocs();
       attachedPhotos = Array.isArray(data.attachedPhotos) ? data.attachedPhotos : [];
       renderPhotos();
@@ -1006,6 +1300,7 @@
     hankoState = { local: null, central: null, comissao: null };
     ['local', 'central', 'comissao'].forEach(renderHanko);
     attachedDocs = [];
+    attachedDocFiles = [];
     renderDocs();
     attachedPhotos = [];
     renderPhotos();
@@ -1181,6 +1476,7 @@
     populateLocationList();
     initSignatureCanvas();
     loadDraft();
+    restoreCloudSession();
   });
 </script>
 </body>
