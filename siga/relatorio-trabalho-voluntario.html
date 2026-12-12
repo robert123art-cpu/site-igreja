@@ -872,7 +872,9 @@
         attachedPhotos.push({ src: signed.signedUrl, caption: attachment.caption || '' });
       }
       renderPhotos();
-      ['report', 'start', 'end'].forEach(handleDateChange);
+      handleDateChange('report');
+      handleDateChange('start');
+      handleDateChange('end');
       cloudSetStatus('Relatório carregado. Para preservar o original, use Salvar como rascunho ou faça um novo envio.');
       document.getElementById('reportSheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
