@@ -264,7 +264,7 @@
           </div>
           <div class="sm:col-span-3 p-2 bg-white space-y-1.5">
             <div>
-              <input type="text" id="church_location" data-persist list="ccjLocationsList" placeholder="Digite ou selecione uma igreja/localidade (JP-01)" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
+              <input type="text" id="church_location" data-persist list="ccjLocationsList" placeholder="選択 / Selecione a igreja ou localidade" class="w-full px-2.5 py-1.5 text-sm border border-ccj-border rounded focus:outline-none focus:border-ccj-navy">
               <datalist id="ccjLocationsList"></datalist>
             </div>
             <p class="no-print text-[11px] text-slate-500">
@@ -598,44 +598,36 @@
     comissao: '建設・リフォーム委員会 / Comissão de Construção e Reforma'
   };
 
-  // Lista oficial de localidades (JP-01-0001 a JP-01-0036)
+  // Lista atual de igrejas e localidades — somente japonês / português, sem códigos.
   const CCJ_LOCATIONS = [
-    { code: 'JP-01-0001', pt: 'Central Anjo', jp: '安城中央' },
-    { code: 'JP-01-0002', pt: 'Anjo', jp: '安城' },
-    { code: 'JP-01-0003', pt: 'Nagoya', jp: '名古屋' },
-    { code: 'JP-01-0004', pt: 'Toyohashi', jp: '豊橋' },
-    { code: 'JP-01-0005', pt: 'Kashiwa', jp: '柏' },
-    { code: 'JP-01-0006', pt: 'Kakamigahara', jp: '各務原' },
-    { code: 'JP-01-0007', pt: 'Ota', jp: '太田' },
-    { code: 'JP-01-0008', pt: 'Fukuyama', jp: '福山' },
-    { code: 'JP-01-0009', pt: 'Kure', jp: '呉' },
-    { code: 'JP-01-0010', pt: 'Tsukubamirai', jp: 'つくばみらい' },
-    { code: 'JP-01-0011', pt: 'Kameyama', jp: '亀山' },
-    { code: 'JP-01-0012', pt: 'Okaya', jp: '岡谷' },
-    { code: 'JP-01-0013', pt: 'Oita', jp: '大分' },
-    { code: 'JP-01-0014', pt: 'Kurashiki', jp: '倉敷' },
-    { code: 'JP-01-0015', pt: 'Hirakata', jp: '枚方' },
-    { code: 'JP-01-0016', pt: 'Fuji', jp: '富士' },
-    { code: 'JP-01-0017', pt: 'Hamamatsu', jp: '浜松' },
-    { code: 'JP-01-0018', pt: 'Chuo', jp: '中央' },
-    { code: 'JP-01-0019', pt: 'Yaizu', jp: '焼津' },
-    { code: 'JP-01-0020', pt: 'Takaoka', jp: '高岡' },
-    { code: 'JP-01-0021', pt: 'Nagahama', jp: '長浜' },
-    { code: 'JP-01-0022', pt: 'Suzaka', jp: '須坂' },
-    { code: 'JP-01-0023', pt: 'Iwata', jp: '磐田' },
-    { code: 'JP-01-0024', pt: 'Kakegawa', jp: '掛川' },
-    { code: 'JP-01-0025', pt: 'Izumo', jp: '出雲' },
-    { code: 'JP-01-0026', pt: 'Fukui', jp: '福井' },
-    { code: 'JP-01-0027', pt: 'Okinawa', jp: '沖縄' },
-    { code: 'JP-01-0028', pt: 'Aiko-gun', jp: '愛甲郡' },
-    { code: 'JP-01-0029', pt: 'Gamou-gun', jp: '蒲生郡' },
-    { code: 'JP-01-0030', pt: 'Hekinan', jp: '碧南' },
-    { code: 'JP-01-0031', pt: 'Toyota', jp: '豊田' },
-    { code: 'JP-01-0032', pt: 'Suzuka', jp: '鈴鹿' },
-    { code: 'JP-01-0033', pt: 'Matsumoto', jp: '松本' },
-    { code: 'JP-01-0034', pt: 'Sano', jp: '佐野' },
-    { code: 'JP-01-0035', pt: 'Kani', jp: '可児' },
-    { code: 'JP-01-0036', pt: 'Ueda', jp: '上田' }
+    { pt: 'ANJO-SHI', jp: '安城市' },
+    { pt: 'NAGOYA-SHI', jp: '名古屋市' },
+    { pt: 'TOYOHASHI-SHI', jp: '豊橋市' },
+    { pt: 'KASHIWA-SHI', jp: '柏市' },
+    { pt: 'KAKAMIGAHARA-SHI', jp: '各務原市' },
+    { pt: 'OTA-SHI', jp: '太田市' },
+    { pt: 'FUKUYAMA-SHI', jp: '福山市' },
+    { pt: 'KURE-SHI', jp: '呉市' },
+    { pt: 'TSUKUBAMIRAI', jp: 'つくばみらい市' },
+    { pt: 'AIKO-GUN', jp: '愛甲郡' },
+    { pt: 'KAMEYAMA-SHI', jp: '亀山市' },
+    { pt: 'OKAYA-SHI', jp: '岡谷市' },
+    { pt: 'OITA-SHI', jp: '大分市' },
+    { pt: 'KURASHIKI-SHI', jp: '倉敷市' },
+    { pt: 'HIRAKATA-SHI', jp: '枚方市' },
+    { pt: 'GAMOU-GUN', jp: '蒲生郡' },
+    { pt: 'FUJI-SHI', jp: '富士市' },
+    { pt: 'HAMAMATSU-SHI', jp: '浜松市' },
+    { pt: 'CHUO-SHI', jp: '中央市' },
+    { pt: 'YAIZU-SHI', jp: '焼津市' },
+    { pt: 'TAKAOKA-SHI', jp: '高岡市' },
+    { pt: 'NAGAHAMA-SHI', jp: '長浜市' },
+    { pt: 'SUZAKA-SHI', jp: '須坂市' },
+    { pt: 'IWATA-SHI', jp: '磐田市' },
+    { pt: 'KAKEGAWA-SHI', jp: '掛川市' },
+    { pt: 'IZUMO-SHI', jp: '出雲市' },
+    { pt: 'FUKUI', jp: '福井' },
+    { pt: 'OKINAWA', jp: '沖縄' }
   ];
 
   function populateLocationList() {
@@ -644,7 +636,7 @@
     datalist.innerHTML = '';
     CCJ_LOCATIONS.forEach(item => {
       const option = document.createElement('option');
-      option.value = `${item.code} • ${item.pt} (${item.jp})`;
+      option.value = `${item.jp} / ${item.pt}`;
       datalist.appendChild(option);
     });
   }
