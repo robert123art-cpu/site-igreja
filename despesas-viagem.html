@@ -73,7 +73,7 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
     <div class="travel-panel-head"><h2 style="color:#173f35;margin:0">Acesso dos viajantes / 旅行者アカウント</h2><button type="button" class="btn secondary" onclick="closeTravelAdmin()">Fechar / 閉じる</button></div>
     <p class="help">Somente os três administradores autorizados podem emitir senhas provisórias. Cada senha serve para um viajante, uma vez, por até 30 dias. / 仮パスワードは3名の管理者のみ発行できます。</p>
     <p class="help">Gerar outra senha para a mesma pessoa invalida a anterior. Compartilhe a senha apenas com o viajante indicado. / 同じ人の仮パスワードを再発行すると、前のパスワードは無効になります。指定された旅行者本人にのみ共有してください。</p>
-    <button type="button" class="btn secondary" onclick="loadTravelOnboarding()">Atualizar lista / 一覧を更新</button>
+    <button type="button" class="btn secondary" id="refreshTravelOnboarding">Atualizar lista / 一覧を更新</button>
     <p id="travelAdminMessage" class="travel-status" role="status" aria-live="polite"></p>
     <div id="travelAdminMembers" class="travel-admin-list"></div>
     <div id="travelTempCodeBox" class="travel-code-box" style="display:none">
@@ -471,6 +471,13 @@ function openTravelAdmin(){
  loadTravelOnboarding();
 }
 function closeTravelAdmin(){$("travelAdminOverlay").style.display="none"}
+$("refreshTravelOnboarding").addEventListener("click",async()=>{
+ const button=$("refreshTravelOnboarding");
+ button.disabled=true;
+ button.textContent="Atualizando… / 更新中…";
+ try{await loadTravelOnboarding()}
+ finally{button.disabled=false;button.textContent="Atualizar lista / 一覧を更新"}
+});
 async function loadTravelOnboarding(){
  const status=$("travelAdminMessage"),root=$("travelAdminMembers");
  if(!TRAVEL_ADMIN_IDS.has(travelSession?.user?.id)){status.textContent="Acesso restrito aos três administradores.";return}
