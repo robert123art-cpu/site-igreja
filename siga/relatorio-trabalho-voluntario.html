@@ -575,6 +575,7 @@
   let attachedPhotos = [];
   let attachedDocs = [];
   let attachedDocFiles = [];
+  let attachedDocLinks = {};
   let cloudCurrentUser = null;
   let cloudIsAdmin = false;
   let cloudReportBusy = false;
@@ -864,6 +865,12 @@
       ['local', 'central', 'comissao'].forEach(renderHanko);
       attachedDocs = (data.attachments || []).filter(a => a.kind === 'document').map(a => a.name || a.path.split('/').pop());
       attachedDocFiles = [];
+      attachedDocLinks = {};
+      for (const attachment of (data.attachments || []).filter(a => a.kind === 'document')) {
+        const { data: signedDoc, error: docError } = await cloudSupabase.storage.from('volunteer-reports').createSignedUrl(attachment.path, 3600);
+        if (docError) throw docError;
+        attachedDocLinks[attachedDocs.indexOf(attachment.name || attachment.path.split('/').pop())] = signedDoc.signedUrl;
+      }
       renderDocs();
       attachedPhotos = [];
       for (const attachment of (data.attachments || []).filter(a => a.kind === 'photo')) {
@@ -1177,9 +1184,9 @@
       return;
     }
     ul.innerHTML = attachedDocs.map((name, idx) => `
-      <li class="flex items-center justify-between bg-ccj-ice px-2.5 py-1 rounded border border-ccj-border">
-        <span class="truncate">${escapeHtml(name)}</span>
-        <button type="button" onclick="attachedDocs.splice(${idx},1);renderDocs()" class="no-print text-ccj-hanko font-bold ml-2 cursor-pointer">✕</button>
+      <li class="flex items-center justify-between gap-2 bg-ccj-ice px-2.5 py-1 rounded border border-ccj-border">
+        <span class="truncate">${attachedDocLinks[idx] ? `<a href="${escapeHtml(attachedDocLinks[idx])}" target="_blank" rel="noopener" class="text-blue-700 underline">${escapeHtml(name)}</a>` : escapeHtml(name)}</span>
+        <button type="button" onclick="attachedDocs.splice(${idx},1);attachedDocFiles.splice(${idx},1);renderDocs()" class="no-print text-ccj-hanko font-bold ml-2 cursor-pointer">✕</button>
       </li>
     `).join('');
   }
@@ -1303,6 +1310,7 @@
     ['local', 'central', 'comissao'].forEach(renderHanko);
     attachedDocs = [];
     attachedDocFiles = [];
+    attachedDocLinks = {};
     renderDocs();
     attachedPhotos = [];
     renderPhotos();
