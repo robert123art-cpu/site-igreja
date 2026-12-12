@@ -217,13 +217,8 @@
 
       <!-- Data em Calendário Japonês (和暦) -->
       <div class="field-label-box border rounded-md p-2.5 w-full sm:w-auto sm:min-w-[230px]">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <label for="report_date_picker" class="text-xs font-bold text-ccj-navy">日付（和暦）</label>
-          <input type="date" id="report_date_picker" onchange="handleDateChange('report')" class="no-print text-xs bg-white border border-ccj-border rounded px-1.5 py-0.5 text-ccj-navy focus:outline-none focus:border-ccj-navy">
-        </div>
-        <div id="reiwa_display" class="text-sm font-bold text-ccj-navy bg-white border border-ccj-border rounded px-2.5 py-1.5 text-center">
-          令和 __ 年 __ 月 __ 日
-        </div>
+        <label for="report_date_picker" class="block text-xs font-bold text-ccj-navy mb-1">日付（和暦） / Data do relatório</label>
+        <input type="date" id="report_date_picker" lang="ja" aria-label="Data do relatório / 和暦日付" onchange="handleDateChange('report')" class="w-full text-sm bg-white border border-ccj-border rounded px-2.5 py-2 text-ccj-navy focus:outline-none focus:border-ccj-navy">
       </div>
     </div>
 
@@ -277,22 +272,12 @@
       </div>
       <div class="border border-t-0 border-ccj-border rounded-b-md overflow-hidden grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ccj-border">
         <div class="p-3 bg-white">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="start_date_picker" class="text-xs font-bold text-ccj-navy">活動開始日</label>
-            <input type="date" id="start_date_picker" onchange="handleDateChange('start')" class="no-print text-xs bg-ccj-ice border border-ccj-border rounded px-1.5 py-0.5 text-ccj-navy focus:outline-none focus:border-ccj-navy">
-          </div>
-          <div id="start_reiwa_display" class="text-sm font-semibold text-slate-800 bg-ccj-ice/70 border border-ccj-border rounded px-2.5 py-1.5 text-center">
-            令和 __ 年 __ 月 __ 日
-          </div>
+          <label for="start_date_picker" class="block text-xs font-bold text-ccj-navy mb-1.5">活動開始日 / Data de início</label>
+          <input type="date" id="start_date_picker" lang="ja" aria-label="Data de início / 活動開始日" onchange="handleDateChange('start')" class="w-full text-sm bg-ccj-ice border border-ccj-border rounded px-2.5 py-2 text-ccj-navy focus:outline-none focus:border-ccj-navy">
         </div>
         <div class="p-3 bg-white">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="end_date_picker" class="text-xs font-bold text-ccj-navy">完了予定日</label>
-            <input type="date" id="end_date_picker" onchange="handleDateChange('end')" class="no-print text-xs bg-ccj-ice border border-ccj-border rounded px-1.5 py-0.5 text-ccj-navy focus:outline-none focus:border-ccj-navy">
-          </div>
-          <div id="end_reiwa_display" class="text-sm font-semibold text-slate-800 bg-ccj-ice/70 border border-ccj-border rounded px-2.5 py-1.5 text-center">
-            令和 __ 年 __ 月 __ 日
-          </div>
+          <label for="end_date_picker" class="block text-xs font-bold text-ccj-navy mb-1.5">完了予定日 / Data prevista de conclusão</label>
+          <input type="date" id="end_date_picker" lang="ja" aria-label="Data prevista de conclusão / 完了予定日" onchange="handleDateChange('end')" class="w-full text-sm bg-ccj-ice border border-ccj-border rounded px-2.5 py-2 text-ccj-navy focus:outline-none focus:border-ccj-navy">
         </div>
       </div>
     </section>
@@ -650,16 +635,12 @@
   }
 
   function handleDateChange(type) {
-    if (type === 'report') {
-      const val = document.getElementById('report_date_picker').value;
-      document.getElementById('reiwa_display').textContent = formatReiwa(val);
-    } else if (type === 'start') {
-      const val = document.getElementById('start_date_picker').value;
-      document.getElementById('start_reiwa_display').textContent = formatReiwa(val);
-    } else if (type === 'end') {
-      const val = document.getElementById('end_date_picker').value;
-      document.getElementById('end_reiwa_display').textContent = formatReiwa(val);
-    }
+    const ids = { report: 'report_date_picker', start: 'start_date_picker', end: 'end_date_picker' };
+    const input = document.getElementById(ids[type]);
+    if (!input) return;
+    // Mantém a data gregoriana para armazenamento e disponibiliza a forma japonesa sem criar um segundo campo visual.
+    input.dataset.reiwa = formatReiwa(input.value);
+    input.title = input.dataset.reiwa;
   }
 
   function fillTodayReiwa(silent = false) {
