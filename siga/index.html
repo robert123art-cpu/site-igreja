@@ -2725,4 +2725,42 @@ function openSigaReportSection(moduleId,targetId){
  #openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{padding:8px 10px;font-size:12px}
 }
 </style>
+
+<style id="siga-opening-balance-layout-v3">
+/* Layout em cartões para evitar que ações sejam cortadas na lateral. */
+#openingBalancesPanel{width:100%;max-width:100%;min-width:0;overflow:visible}
+#openingBalancesPanel .tablewrap{width:100%;max-width:100%;overflow:visible!important}
+#openingBalancesTable{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#openingBalancesTable th{white-space:normal;padding:9px 8px}
+#openingBalancesTable td{white-space:normal;padding:10px 8px;vertical-align:middle;overflow-wrap:anywhere}
+#openingBalancesTable td:nth-child(1){width:23%}
+#openingBalancesTable td:nth-child(2){width:18%}
+#openingBalancesTable td:nth-child(3){width:12%}
+#openingBalancesTable td:nth-child(4){width:7%}
+#openingBalancesTable td:nth-child(5){width:15%}
+#openingBalancesTable td:nth-child(6){width:25%}
+#openingBalancesTable .opening-balance-input{width:100%;max-width:160px;box-sizing:border-box}
+#openingBalancesTable td:last-child{min-width:0!important}
+#openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{display:inline-flex;margin:3px 4px 3px 0;padding:8px 10px;white-space:normal;vertical-align:middle}
+#openingBalancesTable .opening-balance-row-status{display:block;margin-top:5px;white-space:normal}
+@media(max-width:850px){
+ #openingBalancesTable,#openingBalancesTable tbody{display:block;width:100%}
+ #openingBalancesTable thead{display:none}
+ #openingBalancesTable tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;box-sizing:border-box}
+ #openingBalancesTable tbody tr>td{display:block;width:auto!important;min-width:0;padding:7px 2px;border:0;box-sizing:border-box;font-size:13px}
+ #openingBalancesTable tbody tr>td:nth-child(1){grid-column:1/-1;font-weight:600}
+ #openingBalancesTable tbody tr>td:nth-child(2){grid-column:1/-1;font-weight:600}
+ #openingBalancesTable tbody tr>td:nth-child(3)::before{content:"Tipo / 種類: ";font-size:11px;color:var(--muted)}
+ #openingBalancesTable tbody tr>td:nth-child(4)::before{content:"Moeda: ";font-size:11px;color:var(--muted)}
+ #openingBalancesTable tbody tr>td:nth-child(5){grid-column:1/-1}
+ #openingBalancesTable tbody tr>td:nth-child(5)::before{content:"Saldo inicial / 初期残高: ";display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}
+ #openingBalancesTable tbody tr>td:nth-child(6){grid-column:1/-1;padding-top:9px}
+ #openingBalancesTable .opening-balance-input{max-width:100%;width:100%;min-height:40px}
+ #openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{min-height:40px;margin:3px 5px 3px 0}
+}
+@media(min-width:851px) and (max-width:1100px){
+ #openingBalancesTable th,#openingBalancesTable td{font-size:12px;padding:8px 5px}
+ #openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{padding:7px 8px;font-size:12px}
+}
+</style>
 </body></html>
