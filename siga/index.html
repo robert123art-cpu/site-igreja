@@ -2705,4 +2705,24 @@ function openSigaReportSection(moduleId,targetId){
  go(moduleId,button);
  window.setTimeout(()=>document.getElementById(targetId)?.scrollIntoView({behavior:'smooth',block:'start'}),120);
 }
-</script></body></html>
+</script>
+<style id="siga-opening-balance-layout-v2">
+/* Saldo inicial: manter a tabela dentro do painel e permitir rolagem horizontal em telas estreitas. */
+#openingBalancesPanel{min-width:0;max-width:100%;overflow:hidden}
+#openingBalancesPanel .tablewrap{display:block;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#openingBalancesTable{width:100%;min-width:1040px;border-collapse:collapse;table-layout:auto}
+#openingBalancesTable th,#openingBalancesTable td{padding:10px 12px;vertical-align:middle;white-space:nowrap}
+#openingBalancesTable th:last-child,#openingBalancesTable td:last-child{min-width:330px;white-space:normal}
+#openingBalancesTable td:last-child{line-height:1.6}
+#openingBalancesTable .opening-balance-input{width:150px;max-width:100%;box-sizing:border-box}
+#openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{display:inline-flex;align-items:center;justify-content:center;margin:2px 3px 2px 0;padding:9px 12px;min-height:38px;white-space:nowrap}
+#openingBalancesTable .opening-balance-row-status{display:block;margin-top:5px;white-space:normal}
+@media(max-width:700px){
+ #openingBalancesPanel .tablewrap{overflow-x:auto!important}
+ #openingBalancesTable{min-width:980px}
+ #openingBalancesTable th,#openingBalancesTable td{padding:9px 10px;font-size:12px}
+ #openingBalancesTable th:last-child,#openingBalancesTable td:last-child{min-width:310px}
+ #openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{padding:8px 10px;font-size:12px}
+}
+</style>
+</body></html>
