@@ -2401,7 +2401,7 @@ function printFinance(){const meta=document.getElementById('financePrintMeta');i
         const hasLegacyFraction=currencyFractionDigits(currency)===0&&Number.isFinite(initialBalance)&&!Number.isSafeInteger(initialBalance);
         const recoveredLegacy=currency==='JPY'&&legacyGroupedYen(account.initial_balance)!==null;
         const statusText=hasLegacyFraction?(recoveredLegacy?'Valor antigo recuperado para ienes inteiros; salve para corrigir. / 旧データを整数円に復元しました。保存して修正してください。':'Saldo salvo com fração; revise e salve como inteiro. / 小数を含む残高です。整数で修正して保存してください。'):'';
-        return '<tr><td>'+escapeHtml(unitLabel)+'</td><td>'+escapeHtml(accountName)+'</td><td>'+typeLabel+'</td><td>'+escapeHtml(currency)+'</td><td><input class="opening-balance-input" type="text" inputmode="'+(currencyFractionDigits(currency)===0?'numeric':'decimal')+'" autocomplete="off" value="'+escapeHtml(formatCurrencyInputValue(account.initial_balance,currency))+'" aria-label="Saldo inicial de '+escapeHtml(accountName)+'"></td><td><button type="button" class="btn secondary opening-balance-save" data-opening-save="'+escapeHtml(account.id)+'">Salvar / 保存</button> <span class="small-note opening-balance-row-status" role="status" aria-live="polite">'+statusText+'</span></td></tr>';
+        return '<tr><td>'+escapeHtml(unitLabel)+'</td><td>'+escapeHtml(accountName)+'</td><td>'+typeLabel+'</td><td>'+escapeHtml(currency)+'</td><td><input class="opening-balance-input" type="text" readonly inputmode="'+(currencyFractionDigits(currency)===0?'numeric':'decimal')+'" autocomplete="off" value="'+escapeHtml(formatCurrencyInputValue(account.initial_balance,currency))+'" aria-label="Saldo inicial de '+escapeHtml(accountName)+'"></td><td><button type="button" class="btn secondary opening-balance-edit" data-opening-edit="'+escapeHtml(account.id)+'">Alterar / 編集</button> <button type="button" class="btn secondary opening-balance-save" data-opening-save="'+escapeHtml(account.id)+'" disabled>Salvar / 保存</button> <button type="button" class="btn danger opening-balance-delete" data-opening-delete="'+escapeHtml(account.id)+'">Excluir / 削除</button> <span class="small-note opening-balance-row-status" role="status" aria-live="polite">'+statusText+'</span></td></tr>';
       }).join('');
       if(message)message.textContent=rows.length+' conta(s) ativa(s) de Caixa e Banco / 現金・銀行口座 '+rows.length+'件';
     }catch(error){
@@ -2457,10 +2457,35 @@ function printFinance(){const meta=document.getElementById('financePrintMeta');i
       if(button&&button.isConnected)button.disabled=false;
     }
   }
+  async function deleteOpeningBalance(accountId,button){
+    const message=document.getElementById('openingBalancesMsg');
+    if(typeof isSigaAdmin!=='function'||!isSigaAdmin()){if(message)message.textContent='Somente administradores podem excluir o saldo inicial / 初期残高を削除できるのは管理者のみです。';return;}
+    const account=(window.openingBalanceAccounts||[]).find(item=>String(item.id)===String(accountId));
+    const row=button?.closest('tr'),status=row?.querySelector('.opening-balance-row-status');
+    if(!account){if(status)status.textContent='Atualize a lista e tente novamente / 一覧を更新して再試行してください。';return;}
+    const name=account.account_type==='bank'?(account.bank_name||account.name||'Conta bancária'):account.name||'Caixa';
+    if(Number(account.initial_balance??0)===0){if(status)status.textContent='Saldo inicial já está zerado / 初期残高は既に0です。';return;}
+    if(!window.confirm('Excluir o saldo inicial de '+name+'? O valor será zerado. A conta e todas as movimentações serão mantidas. / '+name+' の初期残高を0にしますか？口座と取引履歴は削除されません。'))return;
+    if(button)button.disabled=true;if(status)status.textContent='Zerando saldo... / 残高を0にしています...';
+    try{
+      const {data,error}=await authClient.from('siga_financial_accounts').update({initial_balance:0}).eq('id',account.id).select('id,initial_balance').maybeSingle();
+      if(error)throw error;if(!data)throw new Error('Nenhuma conta foi atualizada. Verifique as permissões.');
+      account.initial_balance=0;
+      if(typeof window.refreshSigaFinancialViews==='function')await window.refreshSigaFinancialViews();
+      else{if(typeof window.loadBankAccounts==='function')await window.loadBankAccounts();if(typeof window.loadFinance==='function')await window.loadFinance();if(typeof window.loadLiveDashboard==='function')await window.loadLiveDashboard();}
+      await window.loadOpeningBalances();
+      if(message)message.textContent='Saldo inicial zerado para '+name+'. A conta e as movimentações foram mantidas. / '+name+' の初期残高を0にしました。';
+    }catch(error){console.error('SIGA excluir saldo inicial:',error);if(status)status.textContent='Falha ao excluir / 削除できませんでした。';if(message)message.textContent='Não foi possível zerar o saldo inicial: '+(error?.message||error);}
+    finally{if(button&&button.isConnected)button.disabled=false;}
+  }
   const table=document.getElementById('openingBalancesTable');
   if(table)table.addEventListener('click',event=>{
-    const button=event.target?.closest?.('[data-opening-save]');
-    if(button)saveOpeningBalance(button.dataset.openingSave,button);
+    const edit=event.target?.closest?.('[data-opening-edit]');
+    const save=event.target?.closest?.('[data-opening-save]');
+    const remove=event.target?.closest?.('[data-opening-delete]');
+    if(edit){const row=edit.closest('tr'),input=row?.querySelector('.opening-balance-input'),saveButton=row?.querySelector('[data-opening-save]');if(input){input.readOnly=false;input.focus();input.select();edit.disabled=true;if(saveButton)saveButton.disabled=false;const status=row.querySelector('.opening-balance-row-status');if(status)status.textContent='Edite o valor e toque em Salvar / 金額を編集して保存してください。';}}
+    if(save)saveOpeningBalance(save.dataset.openingSave,save);
+    if(remove)deleteOpeningBalance(remove.dataset.openingDelete,remove);
   });
   const originalLoadBankAccounts=window.loadBankAccounts;
   if(typeof originalLoadBankAccounts==='function'){
