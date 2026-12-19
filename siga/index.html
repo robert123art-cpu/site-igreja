@@ -477,7 +477,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div id="admin" class="module hidden">
 <div class="title"><div><h1>🔐 Administração</h1><p>Contas, unidades e segurança</p></div><button id="adminLoginButton" type="button" class="btn primary" onclick="openLogin()">🔑 Entrar</button></div>
 <div class="admin-grid">
-<div class="panel"><h2>🔐 Conta de acesso</h2><p class="small-note">A entrada é feita com e-mail e senha. O administrador cadastra e altera as credenciais; a senha nunca aparece na lista de usuários.</p><div class="field"><label>E-mail da sessão</label><input id="sessionEmail" readonly></div><div class="field" style="margin-top:10px"><label>Status</label><input id="sessionStatus" readonly></div><div class="actions"><button type="button" class="btn danger" onclick="signOutSIGA()">Sair do SIGA</button></div></div>
+<div class="panel"><h2>🔐 Conta de acesso</h2><p class="small-note">A entrada é feita com e-mail e senha. O administrador cadastra e altera as credenciais; a senha nunca aparece na lista de usuários.</p><div class="field"><label>E-mail da sessão</label><input id="sessionEmail" readonly></div><div class="field" style="margin-top:10px"><label>Status</label><input id="sessionStatus" readonly></div><div class="actions"><button id="sessionActionButton" type="button" class="btn primary" onclick="handleSessionAction()">Entrar no SIGA / ログイン</button></div></div>
 <div id="adminAccessNotice" class="panel hidden"><h2>🔒 Acesso administrativo</h2><p id="adminAccessText" class="small-note">Somente administradores podem cadastrar contas e definir permissões.</p></div>
 </div>
 <div id="adminTools" class="hidden">
@@ -647,7 +647,8 @@ let sigaSession=null;
 function setUserHeader(user){const box=document.querySelector('.user');if(!box)return;if(!user){box.innerHTML='<div class="user-info"><small>Bem-vindo / ようこそ</small><strong>Acesso necessário / ログインしてください</strong></div><div class="avatar">🔐</div>';return}const label=user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Usuário';const initials=label.trim().split(/\s+/).slice(0,2).map(x=>x.charAt(0)).join('').toUpperCase()||'U';box.innerHTML='<div class="user-info"><small>Bem-vindo / ようこそ</small><strong title="'+esc(label)+'">'+esc(label)+'</strong></div><div class="avatar">'+esc(initials)+'</div><button type="button" class="top-logout" onclick="signOutSIGA()" aria-label="Sair do SIGA"><span aria-hidden="true">⏻</span><span class="logout-label">Sair / ログアウト</span></button>';}
 let sigaUnitReadAccess=false;
 function updateSessionUI(){
- const email=document.getElementById('sessionEmail'),status=document.getElementById('sessionStatus');
+ const email=document.getElementById('sessionEmail'),status=document.getElementById('sessionStatus'),sessionAction=document.getElementById('sessionActionButton');
+ if(sessionAction){sessionAction.textContent=sigaSession?'Sair do SIGA / ログアウト':'Entrar no SIGA / ログイン';sessionAction.classList.toggle('danger',!!sigaSession);sessionAction.classList.toggle('primary',!sigaSession);}
  const admin=isSigaAdmin();
  if(email)email.value=sigaSession?.user?.email||'';
  if(status)status.value=sigaSession?'Autenticado':'Não autenticado';
@@ -755,7 +756,8 @@ async function saveRecoveredPassword(event){
 }
 function openLogin(message=''){const modal=document.getElementById('loginModal');if(!modal)return;modal.classList.remove('hidden');const msg=document.getElementById('loginMsg');if(msg)msg.textContent=message||'';setTimeout(()=>document.getElementById('loginUser')?.focus(),50)}
 function closeLogin(){document.getElementById('loginModal')?.classList.add('hidden')}
-async function signOutSIGA(){await authClient.auth.signOut();sigaSession=null;updateSessionUI();openLogin('Sessão encerrada. Entre novamente para acessar o SIGA.')}
+function handleSessionAction(){if(sigaSession){signOutSIGA()}else{openLogin()}}
+async function signOutSIGA(){try{const {error}=await authClient.auth.signOut();if(error)throw error;sigaSession=null;updateSessionUI();openLogin('Sessão encerrada. Entre novamente para acessar o SIGA.')}catch(error){console.error(error);openLogin('Não foi possível encerrar a sessão. Tente novamente.')}}
 authClient.auth.onAuthStateChange((event,session)=>{sigaSession=session;updateSessionUI();setTimeout(()=>refreshSigaUnitAccess(),0);if(event==='PASSWORD_RECOVERY')showPasswordRecovery();else if(session)document.getElementById('loginModal')?.classList.add('hidden')});
 
 let ccjProvisionCredentials=[];
