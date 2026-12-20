@@ -1110,6 +1110,16 @@ async function loadFinance(){
       setFinanceRefreshStatus('Entre no SIGA para atualizar. / 更新するにはログインしてください。','error');
       return false;
     }
+    // Atualiza os claims da sessão antes da leitura para que a política RLS
+    // reconheça imediatamente o perfil ADMIN, sem ampliar permissões no banco.
+    try{
+      const refreshed=await authClient.auth.refreshSession();
+      if(refreshed?.data?.session){
+        sigaSession=refreshed.data.session;
+      }
+    }catch(sessionRefreshError){
+      console.warn('Não foi possível renovar a sessão antes de carregar as localidades:',sessionRefreshError);
+    }
     const [unitResult,chartResult]=await Promise.allSettled([
       authClient.from('siga_units').select('id,code,name,japanese_name,unit_type').eq('is_active',true).order('code'),
       authClient.from('siga_chart_of_accounts').select('id,code,name_pt,name_ja,account_kind,is_active').order('code')
