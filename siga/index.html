@@ -1126,7 +1126,16 @@ async function loadFinance(){
       warnings.push('unidades');
       console.error('Não foi possível atualizar as unidades do formulário:',unitsError);
     }else{
-      const units=dedupeSigaUnits(unitResponse?.data||[]);
+      const officialLocalities = new Set([
+        'ANJO-SHI','NAGOYA-SHI','TOYOHASHI-SHI','KASHIWA-SHI','KAKAMIGAHARA-SHI',
+        'OTA-SHI','FUKUYAMA-SHI','KURE-SHI','TSUKUBAMIRAI','AIKO-GUN','KAMEYAMA-SHI',
+        'OKAYA-SHI','OITA-SHI','KURASHIKI-SHI','HIRAKATA-SHI','GAMOU-GUN','FUJI-SHI',
+        'HAMAMATSU-SHI','CHUO-SHI','YAIZU-SHI','TAKAOKA-SHI','NAGAHAMA-SHI','SUZAKA-SHI',
+        'IWATA-SHI','KAKEGAWA-SHI','IZUMO-SHI','FUKUI'
+      ]);
+      const units=dedupeSigaUnits(unitResponse?.data||[]).filter(x =>
+        x.unit_type!=='Localidade/Igreja' || officialLocalities.has(String(x.name||'').trim().toUpperCase())
+      );
       financeUnitsForLedger=units;
       financeLocalitiesForTrialBalance=units.filter(x=>x.unit_type==='Localidade/Igreja');
       u.innerHTML='<option value="">Selecione / 選択</option>'+(units||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.code||'')+' — '+esc(x.name||'')+(x.japanese_name?' / '+esc(x.japanese_name):'')+'</option>').join('');
