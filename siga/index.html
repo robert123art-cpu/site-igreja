@@ -265,6 +265,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="nav-group-label">Organização / 組織</div>
 <button onclick="go('assets',this)">🏛️ Patrimônio / 資産</button>
 <button onclick="go('agenda',this)">📅 Agenda / 予定</button>
+<button id="brCalendarNav" class="hidden" onclick="go('brCalendar',this)">🇧🇷 Calendário Brasil 2027 / ブラジル全国カレンダー</button>
 <button onclick="go('reports',this)">📄 Documentos / Relatórios・文書 / レポート</button>
 <button type="button" onclick="window.location.href='relatorio-trabalho-voluntario.html'">🛠️ Trabalho voluntário / 奉仕作業日報</button>
 <div class="nav-group-label">Sistema / システム</div>
@@ -433,6 +434,20 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <p id="assetListMessage" class="small-note" role="status" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>Código</th><th>Bem / 資産名</th><th>Unidade / 拠点</th><th>Aquisição</th><th>Valor / 取得価額</th><th>Status / 状態</th><th>Ações</th></tr></thead><tbody id="fixedAssetsTable"><tr><td colspan="7">Abra o módulo para carregar / 開いて読み込んでください。</td></tr></tbody></table></div>
 <p class="small-note">Os bens não são apagados: para registrar uma baixa, altere o status para “Baixado”. / 資産データは削除せず、除却時は状態を変更します。</p></div></div>
 <div id="agenda" class="module hidden"><div class="title"><div><h1>📅 Agenda</h1><p>Compromissos e reuniões</p></div></div><div class="panel"><h2>Agenda / 予定</h2><div class="formgrid"><label>Data<input type="date"></label><label>Horário<input type="time"></label><label>Evento<input></label><label>Responsável<input></label></div></div></div>
+<div id="brCalendar" class="module hidden">
+<div class="title"><div><h1>🇧🇷 Calendário Nacional Brasil 2027</h1><p>Administração exclusiva dos administradores SIGA-JP / SIGA-JP管理者専用</p></div><button class="btn secondary" type="button" onclick="loadBRCalendar()">↻ Atualizar / 更新</button></div>
+<div class="panel"><h2>Cadastrar evento / 行事登録</h2>
+<form id="brCalendarForm" onsubmit="saveBRCalendarEvent(event)"><input type="hidden" id="brEventId"><div class="formgrid">
+<label>Evento (português) / 行事名<input id="brTitlePt" required maxlength="240"></label><label>Evento (japonês) / 行事名<input id="brTitleJa" maxlength="240"></label>
+<label>Data / 日付<input id="brEventDate" type="date" min="2027-01-01" max="2027-12-31" required></label><label>Início / 開始<input id="brStartTime" type="time"></label><label>Fim / 終了<input id="brEndTime" type="time"></label>
+<label>Localidade (PT) / 教会<input id="brLocalityPt" maxlength="180"></label><label>Localidade (JA) / 教会<input id="brLocalityJa" maxlength="180"></label>
+<label>Departamento (PT) / 部門<input id="brDepartmentPt" maxlength="180"></label><label>Departamento (JA) / 部門<input id="brDepartmentJa" maxlength="180"></label>
+<label>Local (PT) / 会場<input id="brLocationPt" maxlength="240"></label><label>Local (JA) / 会場<input id="brLocationJa" maxlength="240"></label>
+<label class="full">Descrição (PT) / 説明<textarea id="brDescriptionPt" maxlength="3000"></textarea></label><label class="full">Descrição (JA) / 説明<textarea id="brDescriptionJa" maxlength="3000"></textarea></label>
+</div><label style="display:block;margin-top:12px"><input id="brPublished" type="checkbox"> Publicado / 公開</label>
+<div class="actions"><button class="btn primary" type="submit">Salvar / 保存</button><button class="btn secondary" type="button" onclick="clearBRCalendarForm()">Novo / 新規</button><span id="brCalendarMessage" class="small-note" role="status" aria-live="polite"></span></div></form></div>
+<div class="panel" style="margin-top:17px"><h2>Eventos cadastrados / 登録済み行事</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Evento</th><th>Localidade</th><th>Status</th><th>Ações</th></tr></thead><tbody id="brCalendarTable"><tr><td colspan="5">Carregando / 読み込み中</td></tr></tbody></table></div></div>
+</div>
 <div id="reports" class="module hidden">
 <div class="title"><div><h1>📄 Documentos / Relatórios・文書 / レポート</h1><p>Consultas, relatórios e impressão / 照会・レポート・印刷</p></div></div>
 <div class="reports-grid">
@@ -623,6 +638,7 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
   if(!sigaSession&&id!=='dashboard'&&id!=='admin'){pendingSigaModule=id;openLogin('Entre com seu e-mail e senha para abrir este módulo. / この機能を開くにはログインしてください。');return false}
   if(sigaSession&&!admin&&!['dashboard','admin','units','members','attendance','assets','bank'].includes(id)){alert('O acesso a este módulo ainda não foi liberado para sua conta.');return false}
   if(id==='members'&&!sigaSession){openLogin();return false}
+   if(id==='brCalendar'&&!admin){alert('Acesso restrito aos administradores SIGA-JP.');return false}
   if(id==='units'&&!admin&&!sigaUnitReadAccess){alert('O administrador ainda não vinculou unidades a esta conta.');return false}
   document.querySelectorAll('.module').forEach(x=>x.classList.add('hidden'));
   const target=document.getElementById(id);if(!target)return false;
@@ -636,10 +652,27 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
   if(id==='members'){applyMemberPermissions();loadMembers();}
   if(id==='financialSummary'&&typeof loadLiveDashboard==='function')setTimeout(loadLiveDashboard,0);
   if(id==='assets')loadFixedAssets();
+   if(id==='brCalendar')loadBRCalendar();
   if(id==='admin'&&admin)renderUsers();
   return false;
  }catch(e){console.error(e);return false}
 }
+async function loadBRCalendar(){
+ const table=document.getElementById('brCalendarTable');if(!table||!isSigaAdmin())return;
+ table.innerHTML='<tr><td colspan="5">Carregando / 読み込み中</td></tr>';
+ try{const result=await authClient.from('ccj_br_calendar_events').select('*').order('event_date',{ascending:true});if(result.error)throw result.error;const rows=result.data||[];window.brCalendarRows=rows;
+ if(!rows.length){table.innerHTML='<tr><td colspan="5">Nenhum evento cadastrado / 行事はありません</td></tr>';return;}
+ table.innerHTML=rows.map(function(e){const title=esc(e.title_pt||e.title_ja||'');const ja=e.title_ja?'<br><small>'+esc(e.title_ja)+'</small>':'';return '<tr><td>'+esc(e.event_date||'')+'</td><td>'+title+ja+'</td><td>'+esc(e.locality_pt||e.locality_ja||'')+'</td><td>'+(e.published?'Publicado / 公開':'Rascunho / 下書き')+'</td><td><button class="btnsm" type="button" onclick="editBRCalendarEvent(\''+e.id+'\')">Editar / 編集</button> <button class="btnsm" type="button" onclick="deleteBRCalendarEvent(\''+e.id+'\')">Excluir / 削除</button></td></tr>';}).join('');
+ }catch(error){console.error(error);table.innerHTML='<tr><td colspan="5">Erro ao carregar eventos / 読み込みエラー</td></tr>';}
+}
+function clearBRCalendarForm(){const form=document.getElementById('brCalendarForm');if(form)form.reset();document.getElementById('brEventId').value='';document.getElementById('brCalendarMessage').textContent='';}
+function editBRCalendarEvent(id){const e=(window.brCalendarRows||[]).find(function(x){return x.id===id;});if(!e)return;const fields={brEventId:'id',brTitlePt:'title_pt',brTitleJa:'title_ja',brEventDate:'event_date',brStartTime:'start_time',brEndTime:'end_time',brLocalityPt:'locality_pt',brLocalityJa:'locality_ja',brDepartmentPt:'department_pt',brDepartmentJa:'department_ja',brLocationPt:'location_pt',brLocationJa:'location_ja',brDescriptionPt:'description_pt',brDescriptionJa:'description_ja'};Object.keys(fields).forEach(function(k){document.getElementById(k).value=e[fields[k]]||'';});document.getElementById('brPublished').checked=!!e.published;window.scrollTo(0,0);}
+async function saveBRCalendarEvent(event){event.preventDefault();if(!isSigaAdmin())return;const msg=document.getElementById('brCalendarMessage');const value=function(id){return document.getElementById(id).value.trim();};const id=value('brEventId');const payload={title_pt:value('brTitlePt'),title_ja:value('brTitleJa'),event_date:value('brEventDate'),start_time:value('brStartTime')||null,end_time:value('brEndTime')||null,locality_pt:value('brLocalityPt'),locality_ja:value('brLocalityJa'),department_pt:value('brDepartmentPt'),department_ja:value('brDepartmentJa'),location_pt:value('brLocationPt'),location_ja:value('brLocationJa'),description_pt:value('brDescriptionPt'),description_ja:value('brDescriptionJa'),published:document.getElementById('brPublished').checked};
+ if(payload.event_date<'2027-01-01'||payload.event_date>'2027-12-31'){msg.textContent='A data deve estar em 2027.';return;}if(payload.start_time&&payload.end_time&&payload.end_time<payload.start_time){msg.textContent='O horário final deve ser posterior ao inicial.';return;}
+ try{const result=id?await authClient.from('ccj_br_calendar_events').update(payload).eq('id',id):await authClient.from('ccj_br_calendar_events').insert(payload);if(result.error)throw result.error;clearBRCalendarForm();msg.textContent='Evento salvo / 保存しました';await loadBRCalendar();}catch(error){console.error(error);msg.textContent='Falha ao salvar. Verifique a permissão e os campos.';}
+}
+async function deleteBRCalendarEvent(id){if(!isSigaAdmin()||!confirm('Excluir este evento? / この行事を削除しますか？'))return;try{const result=await authClient.from('ccj_br_calendar_events').delete().eq('id',id);if(result.error)throw result.error;await loadBRCalendar();}catch(error){console.error(error);alert('Não foi possível excluir o evento / 削除できませんでした。');}}
+
 function updateDashboardMonth(){const now=new Date(),pt=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(' de ','/'),ptLabel=pt.charAt(0).toLocaleUpperCase('pt-BR')+pt.slice(1),ja=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long'}),header=document.getElementById('headerMonth'),title=document.getElementById('dashboardMonthPt'),jaTitle=document.getElementById('dashboardMonthJa');if(header)header.textContent=String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();if(title)title.textContent=ptLabel;if(jaTitle)jaTitle.textContent=ja}document.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('#financialSummary .cards .value').forEach((el,i)=>{el.dataset.amount=[1250000,480000,315000,165000][i]});applySettings();updateDashboardMonth();await requireSession()});
 const SUPABASE_URL='https://uoapmjwdwtpltnxvmniy.supabase.co';
 const SUPABASE_KEY='sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D';
@@ -654,7 +687,9 @@ function updateSessionUI(){
  if(email)email.value=sigaSession?.user?.email||'';
  if(status)status.value=sigaSession?'Autenticado':'Não autenticado';
  setUserHeader(sigaSession?.user||null);
- const unitsNav=document.getElementById('unitsNav');
+ const brCalendarNav=document.getElementById('brCalendarNav');
+  if(brCalendarNav)brCalendarNav.classList.toggle('hidden',!admin);
+  const unitsNav=document.getElementById('unitsNav');
  if(unitsNav)unitsNav.classList.toggle('hidden',!admin&&!sigaUnitReadAccess);
  const createUnit=document.getElementById('unitCreateButton');
  if(createUnit)createUnit.classList.toggle('hidden',!admin);
