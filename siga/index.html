@@ -436,7 +436,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div id="agenda" class="module hidden"><div class="title"><div><h1>📅 Agenda</h1><p>Compromissos e reuniões</p></div></div><div class="panel"><h2>Agenda / 予定</h2><div class="formgrid"><label>Data<input type="date"></label><label>Horário<input type="time"></label><label>Evento<input></label><label>Responsável<input></label></div></div></div>
 <div id="brCalendar" class="module hidden">
 <div class="title"><div><h1>🇧🇷 Calendário Nacional Brasil 2027</h1><p>Administração exclusiva dos administradores SIGA-JP / SIGA-JP管理者専用</p></div><button class="btn secondary" type="button" onclick="loadBRCalendar()">↻ Atualizar / 更新</button></div>
-<div class="panel"><h2>Cadastrar evento / 行事登録</h2>
+<div class="panel" id="brCalendarAdminPanel"><h2>Cadastrar evento / 行事登録</h2>
 <form id="brCalendarForm" onsubmit="saveBRCalendarEvent(event)"><input type="hidden" id="brEventId"><div class="formgrid">
 <label>Evento (português) / 行事名<input id="brTitlePt" required maxlength="240"></label><label>Evento (japonês) / 行事名<input id="brTitleJa" maxlength="240"></label>
 <label>Data / 日付<input id="brEventDate" type="date" min="2027-01-01" max="2027-12-31" required></label><label>Início / 開始<input id="brStartTime" type="time"></label><label>Fim / 終了<input id="brEndTime" type="time"></label>
@@ -636,7 +636,7 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
  try{
   const admin=isSigaAdmin();
   if(!sigaSession&&id!=='dashboard'&&id!=='admin'){pendingSigaModule=id;openLogin('Entre com seu e-mail e senha para abrir este módulo. / この機能を開くにはログインしてください。');return false}
-  if(sigaSession&&!admin&&!['dashboard','admin','units','members','attendance','assets','bank'].includes(id)){alert('O acesso a este módulo ainda não foi liberado para sua conta.');return false}
+  if(sigaSession&&!admin&&!['dashboard','admin','units','members','attendance','assets','bank','brCalendar'].includes(id)){alert('O acesso a este módulo ainda não foi liberado para sua conta.');return false}
   if(id==='members'&&!sigaSession){openLogin();return false}
    if(id==='brCalendar'&&!admin){alert('Acesso restrito aos administradores SIGA-JP.');return false}
   if(id==='units'&&!admin&&!sigaUnitReadAccess){alert('O administrador ainda não vinculou unidades a esta conta.');return false}
@@ -662,7 +662,7 @@ async function loadBRCalendar(){
  table.innerHTML='<tr><td colspan="5">Carregando / 読み込み中</td></tr>';
  try{const result=await authClient.from('ccj_br_calendar_events').select('*').order('event_date',{ascending:true});if(result.error)throw result.error;const rows=result.data||[];window.brCalendarRows=rows;
  if(!rows.length){table.innerHTML='<tr><td colspan="5">Nenhum evento cadastrado / 行事はありません</td></tr>';return;}
- table.innerHTML=rows.map(function(e){const title=esc(e.title_pt||e.title_ja||'');const ja=e.title_ja?'<br><small>'+esc(e.title_ja)+'</small>':'';return '<tr><td>'+esc(e.event_date||'')+'</td><td>'+title+ja+'</td><td>'+esc(e.locality_pt||e.locality_ja||'')+'</td><td>'+(e.published?'Publicado / 公開':'Rascunho / 下書き')+'</td><td><button class="btnsm" type="button" onclick="editBRCalendarEvent(\''+e.id+'\')">Editar / 編集</button> <button class="btnsm" type="button" onclick="deleteBRCalendarEvent(\''+e.id+'\')">Excluir / 削除</button></td></tr>';}).join('');
+ table.innerHTML=rows.map(function(e){const title=esc(e.title_pt||e.title_ja||'');const ja=e.title_ja?'<br><small>'+esc(e.title_ja)+'</small>':'';const actions=isSigaAdmin()?'<button class="btnsm" type="button" onclick="editBRCalendarEvent(\''+e.id+'\')">Editar / 編集</button> <button class="btnsm" type="button" onclick="deleteBRCalendarEvent(\''+e.id+'\')">Excluir / 削除</button>':'';return '<tr><td>'+esc(e.event_date||'')+'</td><td>'+title+ja+'</td><td>'+esc(e.locality_pt||e.locality_ja||'')+'</td><td>'+(e.published?'Publicado / 公開':'Rascunho / 下書き')+'</td><td>'+actions+'</td></tr>';}).join('');
  }catch(error){console.error(error);table.innerHTML='<tr><td colspan="5">Erro ao carregar eventos / 読み込みエラー</td></tr>';}
 }
 function clearBRCalendarForm(){const form=document.getElementById('brCalendarForm');if(form)form.reset();document.getElementById('brEventId').value='';document.getElementById('brCalendarMessage').textContent='';}
@@ -688,7 +688,9 @@ function updateSessionUI(){
  if(status)status.value=sigaSession?'Autenticado':'Não autenticado';
  setUserHeader(sigaSession?.user||null);
  const brCalendarNav=document.getElementById('brCalendarNav');
-  if(brCalendarNav)brCalendarNav.classList.toggle('hidden',!admin);
+  if(brCalendarNav)brCalendarNav.classList.toggle('hidden',!sigaSession);
+  const brCalendarAdminPanel=document.getElementById('brCalendarAdminPanel');
+  if(brCalendarAdminPanel)brCalendarAdminPanel.classList.toggle('hidden',!admin);
   const unitsNav=document.getElementById('unitsNav');
  if(unitsNav)unitsNav.classList.toggle('hidden',!admin&&!sigaUnitReadAccess);
  const createUnit=document.getElementById('unitCreateButton');
