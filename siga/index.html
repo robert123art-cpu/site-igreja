@@ -686,7 +686,7 @@ function renderBRCalendar(){
  const filtered=rows.filter(function(e){const date=String(e.event_date||'');const text=[e.title_pt,e.locality_pt,e.department_pt,e.location_pt,e.description_pt].join(' ').toLocaleLowerCase('pt-BR');return date.slice(5,7)===month&&(!search||text.includes(search));});
  const total=document.getElementById('brTotalCount'),visible=document.getElementById('brVisibleCount');if(total)total.textContent=rows.length;if(visible)visible.textContent=filtered.length;
  if(!filtered.length){list.innerHTML='<div class="br-empty">Nenhum evento encontrado para este filtro.</div>';return;}
- let active='';let out='';
+ const months=monthNames;let active='';let out='';
  filtered.forEach(function(e){const d=String(e.event_date||'');const m=d.slice(5,7);if(m!==active){active=m;out+='<h2 class="br-month-label">'+(months[Number(m)-1]||'')+' de 2027</h2><div class="br-event-list">';}
  const day=d.slice(8,10);const time=e.start_time?String(e.start_time).slice(0,5):'Horário não informado';const end=e.end_time?' – '+String(e.end_time).slice(0,5):'';const admin=isSigaAdmin();const actions=admin?'<div class="br-event-actions"><button class="btnsm" type="button" onclick="editBRCalendarEvent('+Number(e.id)+')">Editar</button><button class="btnsm" type="button" onclick="deleteBRCalendarEvent('+Number(e.id)+')">Excluir</button></div>':'';
  out+='<article class="br-event"><div class="br-date"><b>'+day+'</b><span>'+months[Number(m)-1].slice(0,3)+'</span></div><div><h3>'+esc(e.title_pt||'Evento')+'</h3><div class="br-meta"><span>🕒 '+time+end+'</span>'+(e.locality_pt?'<span>📍 '+esc(e.locality_pt)+'</span>':'')+(e.department_pt?'<span>🏷️ '+esc(e.department_pt)+'</span>':'')+'</div>'+actions+'</div></article>';
