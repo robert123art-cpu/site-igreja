@@ -265,7 +265,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="nav-group-label">Organização / 組織</div>
 <button onclick="go('assets',this)">🏛️ Patrimônio / 資産</button>
 <button onclick="go('agenda',this)">📅 Agenda / 予定</button>
-<button id="brCalendarNav" class="hidden" onclick="go('brCalendar',this)">🇧🇷 Calendário Brasil 2027 / ブラジル全国カレンダー</button>
+<button id="brCalendarNav" class="hidden" type="button" onclick="openBRCalendarFromMenu(this)">🇧🇷 Calendário Brasil 2027</button>
 <button onclick="go('reports',this)">📄 Documentos / Relatórios・文書 / レポート</button>
 <button type="button" onclick="window.location.href='relatorio-trabalho-voluntario.html'">🛠️ Trabalho voluntário / 奉仕作業日報</button>
 <div class="nav-group-label">Sistema / システム</div>
@@ -638,6 +638,17 @@ function applyMemberPermissions(){
  if(qr)qr.classList.toggle('hidden',!allowed);
 }
 let pendingSigaModule=null;
+async function openBRCalendarFromMenu(btn){
+ try{
+  const sessionResult=await authClient.auth.getSession();
+  if(sessionResult.error)throw sessionResult.error;
+  sigaSession=sessionResult.data.session;
+  updateSessionUI();
+  if(!sigaSession){openLogin('Entre no SIGA para acessar o calendário.');return false;}
+  if(!isSigaAdmin()){alert('Esta área é exclusiva dos administradores SIGA-JP. A conta atual não está identificada como administradora.');return false;}
+  return go('brCalendar',btn);
+ }catch(error){console.error('Falha ao abrir calendário:',error);alert('Não foi possível abrir o calendário. Saia do SIGA, entre novamente e tente outra vez.');return false;}
+}
 function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeout(loadFinance,0);
  try{
   const admin=isSigaAdmin();
