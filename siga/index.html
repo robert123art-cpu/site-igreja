@@ -248,7 +248,27 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 }
 @media(max-width:390px){#dashboard .quick{grid-template-columns:1fr}}
 @media print{main{padding-top:0!important}}
-</style></head>
+<style id="siga-department-colors">
+/* Visual only: department and dashboard cards */
+#deptSecretariat .department-card:nth-child(1){--dept-bg:#e8f1ff;--dept-border:#a9c6f3;--dept-ink:#2459a5}
+#deptSecretariat .department-card:nth-child(2){--dept-bg:#e9f7ef;--dept-border:#a8d9b8;--dept-ink:#26744c}
+#deptSecretariat .department-card:nth-child(3){--dept-bg:#f2eaff;--dept-border:#cbb5ec;--dept-ink:#7346a5}
+#deptSecretariat .department-card:nth-child(4){--dept-bg:#fff3d9;--dept-border:#ead08a;--dept-ink:#805514}
+#deptSecretariat .department-card:nth-child(5){--dept-bg:#e3f6f8;--dept-border:#9fd4dc;--dept-ink:#227383}
+#deptSecretariat .department-card:nth-child(6){--dept-bg:#e6f5e7;--dept-border:#afd5ad;--dept-ink:#37764a}
+#deptSecretariat .department-card:nth-child(7){--dept-bg:#ffe9e9;--dept-border:#edb3b7;--dept-ink:#a94b53}
+#deptTreasury .department-card,#dashboard .department-card:nth-child(1){--dept-bg:#e9f7ef;--dept-border:#a8d9b8;--dept-ink:#26744c}
+#deptDeacons .department-card,#dashboard .department-card:nth-child(3){--dept-bg:#fff3d9;--dept-border:#ead08a;--dept-ink:#805514}
+#deptBibleFund .department-card,#dashboard .department-card:nth-child(4){--dept-bg:#e3f6f8;--dept-border:#9fd4dc;--dept-ink:#227383}
+#deptAudit .department-card,#dashboard .department-card:nth-child(5){--dept-bg:#f2eaff;--dept-border:#cbb5ec;--dept-ink:#7346a5}
+#deptCentral .department-card,#dashboard .department-card:nth-child(6){--dept-bg:#eef0f3;--dept-border:#c2cad4;--dept-ink:#495b70}
+#dashboard .department-card:nth-child(2){--dept-bg:#e8f1ff;--dept-border:#a9c6f3;--dept-ink:#2459a5}
+.module .department-card{background:var(--dept-bg,#fff);border-color:var(--dept-border,var(--line));border-top:4px solid var(--dept-ink,var(--line))}
+.module .department-card h2{color:var(--dept-ink,var(--txt))}
+.module .department-links button,.module .department-links a,.module .department-card>.btn{background:#fff;border:1px solid var(--dept-border,var(--line));color:var(--dept-ink,var(--txt))}
+.module .department-links button:hover,.module .department-links a:hover,.module .department-card>.btn:hover{background:var(--dept-ink,var(--nav2));color:#fff}
+.module .department-links button:focus-visible,.module .department-links a:focus-visible,.module .department-card>.btn:focus-visible{outline:3px solid var(--dept-ink);outline-offset:2px}
+</style></style></head>
 <body>
 
 <aside id="side">
