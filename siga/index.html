@@ -275,7 +275,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="sidebar-caption">MENU PRINCIPAL / メインメニュー</div>
 <nav>
 <button class="active" onclick="go('dashboard',this)">🏠 Área de Trabalho / ダッシュボード</button>
-<div class="nav-group-label">💰 Tesouraria / 会計部</div><button type="button" onclick="go('deptTreasury',this)">Abrir departamento / 部門を開く</button>
+<div class="nav-group-label">💰 Tesouraria / 会計部</div><button type="button" onclick="go('c17Daily',this)">日別献金入力 / Coletas diárias C-17</button><button type="button" onclick="go('deptTreasury',this)">Abrir departamento / 部門を開く</button>
 <div class="nav-group-label">📅 Secretaria / 書記部</div><button type="button" onclick="go('deptSecretariat',this)">Abrir departamento / 部門を開く</button>
 <div class="nav-group-label">🤝 Diáconos – Piedade / 執事部・慈善</div><button type="button" onclick="go('deptDeacons',this)">Abrir departamento / 部門を開く</button>
 <div class="nav-group-label">📚 Fundo Bíblico / 聖書基金</div><button type="button" onclick="go('deptBibleFund',this)">Abrir departamento / 部門を開く</button>
@@ -295,7 +295,9 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="user"><div class="user-info"><small>Bem-vindo / ようこそ</small><strong>Aguardando sessão / ログイン待ち</strong></div><div class="avatar">AD</div></div>
 </header>
 <section class="content">
-<div id="deptTreasury" class="module hidden"><div class="title"><div><h1>💰 Tesouraria / 会計部</h1><p>Painel do departamento / 部門ダッシュボード</p></div><button type="button" class="btn secondary" onclick="go('dashboard')">← Área de Trabalho / ダッシュボード</button></div><div class="department-grid"><article class="department-card"><h2>Financeiro / 財務</h2><div class="department-links"><button type="button" onclick="go('finance')">Abrir / 開く</button></div></article><article class="department-card"><h2>Resumo financeiro / 財務概要</h2><div class="department-links"><button type="button" onclick="go('financialSummary')">Abrir / 開く</button></div></article><article class="department-card"><h2>Contas bancárias / 銀行口座</h2><div class="department-links"><button type="button" onclick="go('bank')">Abrir / 開く</button></div></article><article class="department-card"><h2>Patrimônio / 資産</h2><div class="department-links"><button type="button" onclick="go('assets')">Abrir / 開く</button></div></article></div></div>
+<div id="c17Daily" class="module hidden"><div class="title"><div><h1>日別献金入力 / Lançamentos diários C-17</h1><p>教会別献金入力 / Formulário individual por localidade</p></div><button type="button" class="btn secondary" onclick="go('dashboard')">← Voltar / 戻る</button></div>
+<div class="panel" style="max-width:760px"><p id="c17DailyStatus" role="status">確認中 / Verificando acesso…</p><form id="c17DailyForm"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"><label>教会 / Localidade<select id="c17DailyUnit" disabled required><option value="">確認中 / Verificando…</option></select></label><label>日付 / Data<input id="c17DailyDate" type="date" required></label><label>献金項目 / Rubrica<select id="c17DailyAccount" required><option value="">選択 / Selecione</option></select></label><label>金額 / Valor (¥)<input id="c17DailyAmount" type="number" min="1" step="1" required></label></div><label style="display:block;margin-top:14px">備考 / Observação<textarea id="c17DailyNote" maxlength="500" rows="3" style="width:100%"></textarea></label><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="submit" class="btn primary" disabled>保存 / Salvar</button><button type="reset" class="btn secondary">新規入力 / Limpar campos</button></div><p role="status">テスト版：保存は無効です。 / Versão de teste: a gravação está desativada. Nenhum lançamento será criado.</p></form></div></div>
+<div id="deptTreasury" class="module hidden"><div class="title"><div><h1>💰 Tesouraria / 会計部</h1><p>Painel do departamento / 部門ダッシュボード</p></div><button type="button" class="btn secondary" onclick="go('dashboard')">← Área de Trabalho / ダッシュボード</button></div><div class="department-grid"><article class="department-card"><h2>日別献金入力 / Coletas diárias C-17</h2><div class="department-links"><button type="button" onclick="go('c17Daily')">Abrir / 開く</button></div></article><article class="department-card"><h2>Financeiro / 財務</h2><div class="department-links"><button type="button" onclick="go('finance')">Abrir / 開く</button></div></article><article class="department-card"><h2>Resumo financeiro / 財務概要</h2><div class="department-links"><button type="button" onclick="go('financialSummary')">Abrir / 開く</button></div></article><article class="department-card"><h2>Contas bancárias / 銀行口座</h2><div class="department-links"><button type="button" onclick="go('bank')">Abrir / 開く</button></div></article><article class="department-card"><h2>Patrimônio / 資産</h2><div class="department-links"><button type="button" onclick="go('assets')">Abrir / 開く</button></div></article></div></div>
 <div id="deptSecretariat" class="module hidden"><div class="title"><div><h1>📅 Secretaria / 書記部</h1><p>Painel do departamento / 部門ダッシュボード</p></div><button type="button" class="btn secondary" onclick="go('dashboard')">← Área de Trabalho / ダッシュボード</button></div><div class="department-grid"><article class="department-card"><h2>Membros / メンバー</h2><div class="department-links"><button type="button" onclick="go('members')">Abrir / 開く</button></div></article><article class="department-card"><h2>Reuniões e presença / 会議・出席</h2><div class="department-links"><button type="button" onclick="go('attendance')">Abrir / 開く</button></div></article><article class="department-card"><h2>Agenda e cultos / 予定・礼拝</h2><div class="department-links"><button type="button" onclick="go('agenda')">Abrir / 開く</button></div></article><article class="department-card"><h2>Calendário Brasil 2027</h2><div class="department-links"><button type="button" onclick="go('brCalendar')">Abrir / 開く</button></div></article><article class="department-card"><h2>Documentos e relatórios / 文書・レポート</h2><div class="department-links"><button type="button" onclick="go('reports')">Abrir / 開く</button></div></article><article class="department-card"><h2>Calendário CCJ–ANJO 2027</h2><div class="department-links"><a href="../calendario-ccj-anjo-2027.html">Abrir / 開く</a></div></article><article class="department-card"><h2>Trabalho voluntário / 奉仕作業日報</h2><div class="department-links"><a href="relatorio-trabalho-voluntario.html">Abrir / 開く</a></div></article></div></div>
 <div id="deptDeacons" class="module hidden"><div class="title"><div><h1>🤝 Diáconos – Piedade / 執事部・慈善</h1><p>Painel do departamento / 部門ダッシュボード</p></div></div><div class="department-grid"><article class="department-card"><h2>Despesas de viagem / 出張旅費</h2><div class="department-links"><button type="button" onclick="go('deacons')">Abrir / 開く</button></div></article></div></div>
 <div id="deptBibleFund" class="module hidden"><div class="title"><div><h1>📚 Fundo Bíblico / 聖書基金</h1><p>Painel do departamento / 部門ダッシュボード</p></div></div><div class="department-grid"><article class="department-card"><h2>Em preparação / 準備中</h2><p>Bíblias, hinários, compras e distribuição / 聖書・賛美歌集・購入・配布</p></article></div></div>
@@ -666,11 +668,11 @@ async function openBRCalendarFromMenu(btn){
  }catch(error){console.error('Falha ao abrir calendário:',error);alert('Não foi possível abrir o calendário. Saia do SIGA, entre novamente e tente outra vez.');return false;}
 }
 function openTravelModule(tab){if(!sigaSession){openLogin('Entre no SIGA para acessar as despesas de viagem.');return false;}if(!isSigaAdmin()){alert('O acesso a este departamento ainda não foi liberado para sua conta.');return false;}const frame=document.getElementById('travelFrame');const url='../despesas-viagem.html?embed=siga&tab='+encodeURIComponent(tab||'summary');if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);return go('travelExpenses');}
-function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeout(loadFinance,0);
+function go(id,btn){if(id==='c17Daily')setTimeout(loadC17DailyAccess,0);if(id==='finance'&&typeof loadFinance==='function')setTimeout(loadFinance,0);
  try{
   const admin=isSigaAdmin();
   if(!sigaSession&&id!=='dashboard'&&id!=='admin'){pendingSigaModule=id;openLogin('Entre com seu e-mail e senha para abrir este módulo. / この機能を開くにはログインしてください。');return false}
-  if(sigaSession&&!admin&&!['dashboard','admin','units','members','attendance','assets','bank','brCalendar','deptSecretariat'].includes(id)){alert('O acesso a este módulo ainda não foi liberado para sua conta.');return false}
+  if(sigaSession&&!admin&&!['dashboard','admin','units','members','attendance','assets','bank','brCalendar','deptSecretariat','c17Daily'].includes(id)){alert('O acesso a este módulo ainda não foi liberado para sua conta.');return false}
   if(id==='members'&&!sigaSession){openLogin();return false}
    if(id==='brCalendar'&&!admin){alert('Acesso restrito aos administradores SIGA-JP.');return false}
   if(id==='units'&&!admin&&!sigaUnitReadAccess){alert('O administrador ainda não vinculou unidades a esta conta.');return false}
@@ -2864,4 +2866,29 @@ function openSigaReportSection(moduleId,targetId){
  #openingBalancesTable .opening-balance-edit,#openingBalancesTable .opening-balance-save,#openingBalancesTable .opening-balance-delete{padding:7px 8px;font-size:12px}
 }
 </style>
+<script>
+const c17DailyRubrics=[['4003','維持管理献金 / Manutenção'],['4001','慈善活動献金 / Piedade'],['4002','宣教旅行献金 / Viagens'],['4019','慈善活動・その他献金 / Piedade e diversos'],['40110','維持管理・資産投資献金 / Fundo patrimonial'],['4000','建設献金 / Construção / Reforma'],['4007','特別献金 / Especial'],['4009','災害救援献金 / Calamidade'],['4005','音楽基金献金 / Fundo musical']];
+let c17DailyRequest=0;
+function c17DailyToday(){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>d.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day');}
+function c17DailyReset(){document.getElementById('c17DailyDate').value=c17DailyToday();}
+document.getElementById('c17DailyAccount').innerHTML='<option value="">選択 / Selecione</option>'+c17DailyRubrics.map(([code,name])=>'<option value="'+code+'">'+code+' — '+escapeHtml(name)+'</option>').join('');
+document.getElementById('c17DailyForm').addEventListener('reset',()=>setTimeout(c17DailyReset,0));
+document.getElementById('c17DailyForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('c17DailyStatus').textContent='保存は無効です / Gravação desativada. Nenhum dado foi enviado.';});
+c17DailyReset();
+async function loadC17DailyAccess(){
+ const request=++c17DailyRequest,user=sigaSession?.user?.id,admin=isSigaAdmin(),unit=document.getElementById('c17DailyUnit'),status=document.getElementById('c17DailyStatus');
+ unit.disabled=true;unit.replaceChildren(new Option('確認中 / Verificando…',''));status.textContent='確認中 / Verificando acesso…';
+ if(!user){status.textContent='ログインが必要です / Entre no SIGA.';return;}
+ try{
+ let units;
+ if(admin){const r=await authClient.from('siga_units').select('id,code,name').eq('is_active',true).order('name');if(r.error)throw r.error;units=r.data||[];}
+ else{const p=await authClient.from('siga_user_unit_permissions').select('unit_id,permissions').eq('user_id',user);if(p.error)throw p.error;const ids=[...new Set((p.data||[]).filter(x=>x.permissions?.['finance.write']===true).map(x=>x.unit_id))];if(!ids.length){if(request===c17DailyRequest)status.textContent='書き込み権限なし / Sua conta não possui permissão de lançamento. Solicite ao administrador central.';return;}const r=await authClient.from('siga_units').select('id,code,name').in('id',ids).eq('is_active',true).order('name');if(r.error)throw r.error;units=r.data||[];}
+ if(request!==c17DailyRequest||user!==sigaSession?.user?.id)return;
+ if(!units.length){status.textContent='利用可能な教会なし / Nenhuma localidade autorizada disponível.';return;}
+ unit.replaceChildren();if(units.length>1)unit.add(new Option('選択 / Selecione',''));
+ for(const u of units)unit.add(new Option([u.code,u.name].filter(Boolean).join(' — '),u.id));
+ if(units.length===1)unit.value=units[0].id;else unit.disabled=false;
+ status.textContent=units.length===1?'教会を確認しました / Localidade identificada. Versão de teste, sem gravação.':'権限のある教会を選択 / Selecione uma localidade autorizada. Versão de teste, sem gravação.';
+ }catch(e){if(request===c17DailyRequest){status.textContent='確認できません / Não foi possível verificar o acesso. Nenhum dado foi enviado.';console.error(e);}}
+}</script>
 </body></html>
