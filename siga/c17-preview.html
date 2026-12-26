@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIGA — Prévia C-17</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:#f3f6fa;color:#17324a}main{max-width:1400px;margin:auto;padding:24px}h1{font-size:24px}h2{font-size:19px}.notice{padding:14px;border:1px solid #9bb8cf;border-radius:8px;background:#e8f3fa;margin:16px 0}.panel{background:white;padding:20px;border:1px solid #d8e0e8;border-radius:12px}.formgrid{display:flex;gap:16px;flex-wrap:wrap}label{display:grid;gap:5px;min-width:220px}select,input,button{font:inherit;padding:9px;border:1px solid #aebdcc;border-radius:6px}button{cursor:pointer;background:#eaf1f6}button:disabled{opacity:.6}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;border:1px solid #d8e0e8;white-space:nowrap;text-align:right}td:nth-child(2){text-align:left}thead{background:#eaf1f6;font-weight:bold}tbody tr:last-child{font-weight:bold}a{color:#174e78}.hidden{display:none}#c17ContextStatus{line-height:1.5}#c17Total{font-weight:bold}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main>
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin:22px 0}.chart-card{border:1px solid #d8e0e8;border-radius:10px;padding:14px;min-width:0}.chart-card h3{margin:0 0 8px}.chart-card svg{display:block;width:100%;height:auto}.chart-note{color:#53677a;font-size:13px;margin:5px 0}.chart-empty{padding:32px 8px;text-align:center;color:#53677a;background:#f5f8fa;border-radius:6px}@media(max-width:600px){main{padding:12px}.panel{padding:12px}.chart-card{padding:9px}}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main>
 <h1>年間献金報告書 / Relatório Anual C-17</h1>
 <div class="notice"><strong>Prévia de testes / テスト版</strong><br>Consulta somente leitura. Não altera o SIGA oficial nem grava lançamentos. Acesse o <a href="./">SIGA oficial</a> para entrar com sua conta e volte a esta página.</div>
 <div id="loginNotice" class="panel hidden">🔐 ログインが必要 / É necessário entrar no SIGA oficial com uma conta autorizada.</div>
@@ -11,7 +11,7 @@
 <div class="formgrid"><label>教会 / Localidade<select id="c17Unit" disabled onchange="loadAnnualC17Context(true)"><option value="">確認中 / Verificando</option></select></label><label>年度 / Ano<input id="c17Year" readonly></label></div>
 <p id="c17ContextStatus" role="status"></p><button type="button" onclick="loadAnnualC17Context()">↻ 更新 / Atualizar</button>
 <h3>月次・年次献金報告 / Coletas mensais e anuais</h3><p>日本円 / Valores em ienes. Traço (—) indica rubrica não integrada.</p><p id="c17Total"></p>
-<div class="tablewrap"><table><thead id="c17ReportHead"></thead><tbody id="c17AccountRows"></tbody></table></div></div>
+<div class="charts"><section class="chart-card"><h3>献金項目別年間合計 / Total anual por rubrica</h3><div id="c17CategoryChart"></div></section><section class="chart-card"><h3>月別推移 / Evolução mensal</h3><div id="c17MonthlyChart"></div></section></div><div class="tablewrap"><table><thead id="c17ReportHead"></thead><tbody id="c17AccountRows"></tbody></table></div></div>
 </main><script>
 const authClient=window.supabase.createClient('https://uoapmjwdwtpltnxvmniy.supabase.co','sb_publishable_10fUBHTtp6sev9kXjMIDJg_CFBkeT8D',{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 let sigaSession=null;
@@ -30,11 +30,29 @@ const C17_ACCOUNT_MAP=Object.freeze([
 ]);
 const c17Months=['1月 / Janeiro','2月 / Fevereiro','3月 / Março','4月 / Abril','5月 / Maio','6月 / Junho','7月 / Julho','8月 / Agosto','9月 / Setembro','10月 / Outubro','11月 / Novembro','12月 / Dezembro'];
 let c17Rows=null;
+const c17Money=n=>new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY'}).format(n);
+function c17Svg(parent,label){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 640 350');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);parent.appendChild(svg);return (tag,attrs,text)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;svg.appendChild(el);return el;};}
+function c17Empty(parent,text){const p=document.createElement('p');p.className='chart-empty';p.textContent=text;parent.appendChild(p);}
+function renderC17Charts(){
+ const category=document.getElementById('c17CategoryChart'),monthly=document.getElementById('c17MonthlyChart');
+ if(!category||!monthly)return;category.replaceChildren();monthly.replaceChildren();
+ if(!c17Rows){c17Empty(category,'教会を選択してください / Selecione uma localidade.');c17Empty(monthly,'教会を選択してください / Selecione uma localidade.');return;}
+ const totals=c17Rows.map(r=>r.values.reduce((a,b)=>a+(b||0),0));
+ const months=Array.from({length:12},(_,i)=>c17Rows.reduce((a,r)=>a+(r.values[i]||0),0));
+ if(!totals.some(n=>n!==0)&&!months.some(n=>n!==0)){c17Empty(category,'献金記録なし / Sem valores no período.');c17Empty(monthly,'献金記録なし / Sem valores no período.');return;}
+ const bar=c17Svg(category,'Total anual por rubrica, em ienes'),max=Math.max(1,...totals.map(Math.abs));
+ c17Rows.forEach((r,i)=>{const y=12+i*37,w=totals[i]/max*245;bar('text',{x:5,y:y+17,'font-size':14,fill:'currentColor'},r.code+' '+r.pt);bar('line',{x1:380,y1:y,x2:380,y2:y+26,stroke:'#94a3b8'});bar('rect',{x:Math.min(380,380+w),y:y+3,width:Math.abs(w),height:20,rx:3,fill:'#397ca5'});bar('text',{x:635,y:y+18,'text-anchor':'end','font-size':13,fill:'currentColor'},c17Money(totals[i]));});
+ const line=c17Svg(monthly,'Evolução mensal das coletas, em ienes'),lo=Math.min(0,...months),hi=Math.max(1,...months),x=i=>55+i*48,y=n=>290-(n-lo)/(hi-lo)*250;
+ for(let i=0;i<=4;i++){const n=lo+(hi-lo)*i/4,py=y(n);line('line',{x1:55,x2:583,y1:py,y2:py,stroke:'#d8e0e8'});line('text',{x:48,y:py+4,'text-anchor':'end','font-size':11,fill:'currentColor'},new Intl.NumberFormat('ja-JP',{notation:'compact',maximumFractionDigits:1}).format(n));}
+ line('polyline',{points:months.map((n,i)=>x(i)+','+y(n)).join(' '),fill:'none',stroke:'#24769f','stroke-width':3});
+ months.forEach((n,i)=>{const c=line('circle',{cx:x(i),cy:y(n),r:5,fill:'#24769f'});const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=c17Months[i]+': '+c17Money(n);c.appendChild(t);line('text',{x:x(i),y:310,'text-anchor':'middle','font-size':12,fill:'currentColor'},(i+1)+'月');});
+ line('text',{x:320,y:339,'text-anchor':'middle','font-size':13,fill:'currentColor'},'月 / Mês');
+}
 function c17Cell(row,value){const td=document.createElement('td');td.textContent=value;row.appendChild(td);}
 function renderC17Report(){
  const body=document.getElementById('c17AccountRows'),head=document.getElementById('c17ReportHead'),total=document.getElementById('c17Total');
  if(!body||!head||!total)return;
- body.replaceChildren();head.replaceChildren();total.textContent='—';
+ body.replaceChildren();head.replaceChildren();total.textContent='—';renderC17Charts();
  const h=document.createElement('tr');c17Cell(h,'コード / Código');c17Cell(h,'項目 / Rubrica');c17Months.forEach(m=>c17Cell(h,m));c17Cell(h,'合計 / Total');head.appendChild(h);
  if(!c17Rows)return;
  const sums=Array(12).fill(0),fmt=n=>new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY'}).format(n);
