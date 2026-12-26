@@ -2869,6 +2869,7 @@ function openSigaReportSection(moduleId,targetId){
 <script>
 const c17DailyRubrics=[['4003','維持管理献金 / Manutenção'],['4001','慈善活動献金 / Piedade'],['4002','宣教旅行献金 / Viagens'],['4019','慈善活動・その他献金 / Piedade e diversos'],['40110','維持管理・資産投資献金 / Fundo patrimonial'],['4000','建設献金 / Construção / Reforma'],['4007','特別献金 / Especial'],['4009','災害救援献金 / Calamidade'],['4005','音楽基金献金 / Fundo musical']];
 let c17DailyRequest=0;
+authClient.auth.onAuthStateChange(()=>{++c17DailyRequest;const u=document.getElementById('c17DailyUnit');if(u){u.disabled=true;u.replaceChildren(new Option('確認中 / Verificando…',''));document.getElementById('c17DailyForm').reset();}});
 function c17DailyToday(){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>d.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day');}
 function c17DailyReset(){document.getElementById('c17DailyDate').value=c17DailyToday();}
 document.getElementById('c17DailyAccount').innerHTML='<option value="">選択 / Selecione</option>'+c17DailyRubrics.map(([code,name])=>'<option value="'+code+'">'+code+' — '+escapeHtml(name)+'</option>').join('');
