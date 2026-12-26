@@ -1288,6 +1288,8 @@ async function loadFinance(){
       console.error('Não foi possível atualizar as opções do Plano de Contas:',chartsError);
     }else{
       const charts=chartResponse?.data||[];
+      // Aviso de divergência: o seletor ainda mostra o cadastro ativo, mas não autoriza lançamentos nesta etapa.
+      setFinanceRefreshStatus("PLANO DE CONTAS EM CONFERÊNCIA / 勘定科目確認中: O cadastro financeiro apresenta códigos diferentes do Plano de Contas oficial. Lançamentos de receita e despesa estão temporariamente bloqueados nesta versão de desenvolvimento; transferências entre contas continuam disponíveis. Nenhum dado foi alterado.",'error');
       financeChartAccounts=charts;
       c.innerHTML='<option value="">Selecione / 選択</option>'+(charts||[]).map(x=>'<option value="'+esc(x.id)+'"'+(x.account_kind==='synthetic'||x.is_active===false?' disabled':'')+'>'+esc(x.code)+' — '+esc(x.name_ja||'')+' / '+esc(x.name_pt||'')+(x.account_kind==='synthetic'?' [grupo]':x.is_active===false?' [inativa]':'')+'</option>').join('');
       if((charts||[]).some(x=>String(x.id)===selectedChart))c.value=selectedChart;
@@ -1442,6 +1444,8 @@ async function getFinanceAccountAvailableBalance(accountId,unitId,excludeTransac
 }
 
 async function saveFinance(ev){
+  // Segurança: não gravar receitas/despesas com o cadastro divergente até conciliação oficial.
+  if(document.getElementById('fType')?.value!=='transfer'){ev.preventDefault();alert("PLANO DE CONTAS EM CONFERÊNCIA / 勘定科目確認中: O cadastro financeiro apresenta códigos diferentes do Plano de Contas oficial. Lançamentos de receita e despesa estão temporariamente bloqueados nesta versão de desenvolvimento; transferências entre contas continuam disponíveis. Nenhum dado foi alterado.");return;}
   ev.preventDefault();
   if(!sigaSession){openLogin('Sessão expirada. Entre novamente.');return;}
   if(financeSaveInProgress)return;
