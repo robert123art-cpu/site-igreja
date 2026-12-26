@@ -2872,7 +2872,8 @@ let c17DailyRequest=0;
 authClient.auth.onAuthStateChange(()=>{++c17DailyRequest;const u=document.getElementById('c17DailyUnit');if(u){u.disabled=true;u.replaceChildren(new Option('確認中 / Verificando…',''));document.getElementById('c17DailyForm').reset();}});
 function c17DailyToday(){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>d.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day');}
 function c17DailyReset(){document.getElementById('c17DailyDate').value=c17DailyToday();}
-document.getElementById('c17DailyAccount').innerHTML='<option value="">選択 / Selecione</option>'+c17DailyRubrics.map(([code,name])=>'<option value="'+code+'">'+code+' — '+escapeHtml(name)+'</option>').join('');
+const c17DailyAccount=document.getElementById('c17DailyAccount');
+for(const [code,name] of c17DailyRubrics)c17DailyAccount.add(new Option(code+' — '+name,code));
 document.getElementById('c17DailyForm').addEventListener('reset',()=>setTimeout(c17DailyReset,0));
 document.getElementById('c17DailyForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('c17DailyStatus').textContent='保存は無効です / Gravação desativada. Nenhum dado foi enviado.';});
 c17DailyReset();
