@@ -352,7 +352,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div id="attendance" class="module hidden"><div class="title"><div><h1>📝 Reuniões / Presença</h1><p>Registro de reuniões, frequência e ausência</p></div></div><div class="panel"><h2>Controle de presença / 出席管理</h2><div class="formgrid"><label>Tipo de reunião<select><option>Reunião administrativa</option><option>Culto</option><option>Assembleia</option><option>Reunião de liderança</option></select></label><label>Data<input type="date"></label><label>Horário de início da portaria<input type="time"></label><label>Horário de início da reunião<input type="time"></label></div><div class="small-note" style="margin-top:14px">Nesta etapa a estrutura da lista está preparada. A próxima fase ligará a presença ao cadastro de membros e aos relatórios.</div></div></div>
 <div id="annualC17" class="module hidden">
 <div class="title"><div><h1>📊 年間献金報告書 / Relatório Anual C-17</h1><p>Relatório de coletas por localidade / 教会別献金報告</p></div><button type="button" class="btn secondary" onclick="go('deptTreasury')">← Tesouraria / 会計部</button></div>
-<div class="panel"><h2>年間報告書 / Relatório anual</h2><p>この機能は準備中です。 / Esta funcionalidade está em preparação.</p><p>Próxima etapa: seleção de localidade e ano, seguida da integração com os dados das coletas.</p><p class="small-note">Nenhum dado financeiro é exibido ou alterado nesta etapa. / この段階では財務データの表示や変更は行いません。</p></div></div>
+<div class="panel"><h2>年間報告書 / Relatório anual</h2><div class="formgrid"><label>教会 / Localidade<input id="c17Unit" readonly value="確認中 / Verificando"></label><label>年度 / Ano<input id="c17Year" readonly></label></div><p id="c17ContextStatus" role="status"></p><p>この機能は準備中です。 / Esta funcionalidade está em preparação.</p><p>Próxima etapa: seleção de localidade e ano, seguida da integração com os dados das coletas.</p><p class="small-note">Nenhum dado financeiro é exibido ou alterado nesta etapa. / この段階では財務データの表示や変更は行いません。</p></div></div>
 <div id="finance" class="module hidden">
 <div class="title"><div><h1>💰 Financeiro / 財務</h1><p>Livro Caixa, lançamentos e saldo automático / 現金出納帳・取引・自動残高</p></div><div class="finance-refresh-controls"><button class="btn secondary" type="button" onclick="document.getElementById('generalLedgerPanel').scrollIntoView({behavior:'smooth'})">Razão Geral / 総勘定元帳</button><button id="financeRefreshButton" class="btn primary" type="button" onclick="loadFinance()" aria-describedby="financeRefreshStatus">↻ Atualizar / 更新</button><span id="financeRefreshStatus" role="status" aria-live="polite"></span></div></div>
 <div id="financePrintMeta" class="finance-print-meta"></div><div class="cards" id="financeCards"><div class="card"><div class="label">Saldo atual / 現在残高</div><div class="value" id="finBalance">¥ 0</div><div class="sub">Saldo das contas financeiras / 金融口座残高</div></div><div class="card"><div class="label">Entradas do mês / 今月の入金</div><div class="value ok" id="finEntries">¥ 0</div><div class="sub">Entradas / 入金</div></div><div class="card"><div class="label">Saídas do mês / 今月の出金</div><div class="value bad" id="finExpenses">¥ 0</div><div class="sub">Despesas / 支出</div></div><div class="card"><div class="label">Resultado / 収支</div><div class="value" id="finResult">¥ 0</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div></div>
@@ -687,12 +687,34 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
   if(id==='settings'&&typeof loadSettings==='function')loadSettings();
   if(id==='units')loadUnits();
   if(id==='members'){applyMemberPermissions();loadMembers();}
+  if(id==='annualC17')loadAnnualC17Context();
   if(id==='financialSummary'&&typeof loadLiveDashboard==='function')setTimeout(loadLiveDashboard,0);
   if(id==='assets')loadFixedAssets();
    if(id==='brCalendar')loadBRCalendar();
   if(id==='admin'&&admin)renderUsers();
   return false;
  }catch(e){console.error(e);return false}
+}
+let c17ContextRequest=0;
+async function loadAnnualC17Context(){
+ const request=++c17ContextRequest, userId=sigaSession?.user?.id;
+ const unit=document.getElementById('c17Unit'),year=document.getElementById('c17Year'),status=document.getElementById('c17ContextStatus');
+ if(!unit||!year||!status)return;
+ year.value=new Intl.DateTimeFormat('en',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date());
+ unit.value='確認中 / Verificando';status.textContent='';
+ if(!userId){unit.value='ログインが必要 / Login necessário';return;}
+ try{
+  const result=await authClient.from('siga_user_unit_permissions').select('unit_id,permissions').eq('user_id',userId);
+  if(request!==c17ContextRequest||sigaSession?.user?.id!==userId)return;
+  if(result.error)throw result.error;
+  const ids=[...new Set((result.data||[]).filter(row=>row.unit_id&&(row.permissions?.['finance.read']===true||row.permissions?.['finance.write']===true)).map(row=>row.unit_id))];
+  if(ids.length!==1){unit.value='自動特定できません / Não identificada automaticamente';status.textContent=ids.length?'複数の教会が登録されています。 / Há mais de uma localidade vinculada; será necessário selecionar uma.':'会計権限のある教会が登録されていません。 / Nenhuma localidade com permissão financeira vinculada.';return;}
+  const resultUnit=await authClient.from('siga_units').select('id,code,name').eq('id',ids[0]).maybeSingle();
+  if(request!==c17ContextRequest||sigaSession?.user?.id!==userId)return;
+  if(resultUnit.error)throw resultUnit.error;
+  if(!resultUnit.data){unit.value='教会が見つかりません / Localidade não encontrada';return;}
+  unit.value=[resultUnit.data.code,resultUnit.data.name].filter(Boolean).join(' — ');
+ }catch(error){console.error(error);if(request===c17ContextRequest){unit.value='読み込み失敗 / Falha ao carregar';status.textContent='権限または接続を確認してください。 / Verifique a conexão e as permissões.';}}
 }
 async function loadBRCalendar(){
  const list=document.getElementById('brCalendarList');if(!list||!sigaSession)return;
