@@ -704,7 +704,7 @@ const C17_ACCOUNT_MAP=Object.freeze([
  {code:'40110',ja:'維持管理・資産投資献金',pt:'Fundo Patrimonial'},
  {code:'4000',ja:'建設献金',pt:'Construção / Reforma'},
  {code:'4007',ja:'特別献金',pt:'Especial'},
- {code:null,ja:'災害基金',pt:'Calamidade'},
+ {code:'4009',ja:'災害救援献金',pt:'Calamidade'},
  {code:'4005',ja:'音楽基金献金',pt:'Fundo Musical'}
 ]);
 const c17Months=['1月 / Janeiro','2月 / Fevereiro','3月 / Março','4月 / Abril','5月 / Maio','6月 / Junho','7月 / Julho','8月 / Agosto','9月 / Setembro','10月 / Outubro','11月 / Novembro','12月 / Dezembro'];
@@ -751,7 +751,7 @@ async function loadAnnualC17Context(){
   }
   if(!current())return;
   c17Rows=C17_ACCOUNT_MAP.map(x=>({...x,values:x.code?values.get(x.code):Array(12).fill(null)}));renderC17Report();
-  status.textContent='入金のみ。支出・振替は除外。4019・40110は公式科目全体の合計であり、青年会議や資産投資だけに限定されません。災害基金1141は資産勘定のため合計に含めていません。 / Somente entradas. Despesas e transferências excluídas. 4019 e 40110 mostram o total das contas oficiais completas, não apenas mocidade ou patrimônio. Calamidade 1141 é conta de ativo e não entra no total.';
+  status.textContent='入金のみ。支出・振替は除外。4019・40110は公式科目全体の合計であり、青年会議や資産投資だけに限定されません。災害救援献金は4009の入金を集計します。 / Somente entradas. Despesas e transferências excluídas. 4019 e 40110 mostram o total das contas oficiais completas, não apenas mocidade ou patrimônio. Calamidade inclui as entradas da conta 4009.';
  }catch(error){console.error(error);if(current()){c17Rows=null;renderC17Report();status.textContent='読み込み失敗 / Falha ao carregar: '+(error.message||'Verifique conexão e permissões.');}}
 }
 async function loadBRCalendar(){
