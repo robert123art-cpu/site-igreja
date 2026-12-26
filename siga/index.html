@@ -352,7 +352,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div id="attendance" class="module hidden"><div class="title"><div><h1>📝 Reuniões / Presença</h1><p>Registro de reuniões, frequência e ausência</p></div></div><div class="panel"><h2>Controle de presença / 出席管理</h2><div class="formgrid"><label>Tipo de reunião<select><option>Reunião administrativa</option><option>Culto</option><option>Assembleia</option><option>Reunião de liderança</option></select></label><label>Data<input type="date"></label><label>Horário de início da portaria<input type="time"></label><label>Horário de início da reunião<input type="time"></label></div><div class="small-note" style="margin-top:14px">Nesta etapa a estrutura da lista está preparada. A próxima fase ligará a presença ao cadastro de membros e aos relatórios.</div></div></div>
 <div id="annualC17" class="module hidden">
 <div class="title"><div><h1>📊 年間献金報告書 / Relatório Anual C-17</h1><p>Relatório de coletas por localidade / 教会別献金報告</p></div><button type="button" class="btn secondary" onclick="go('deptTreasury')">← Tesouraria / 会計部</button></div>
-<div class="panel"><h2>年間報告書 / Relatório anual</h2><div class="formgrid"><label>教会 / Localidade<input id="c17Unit" readonly value="確認中 / Verificando"></label><label>年度 / Ano<input id="c17Year" readonly></label></div><p id="c17ContextStatus" role="status"></p><p>この機能は準備中です。 / Esta funcionalidade está em preparação.</p><p>Próxima etapa: seleção de localidade e ano, seguida da integração com os dados das coletas.</p><p class="small-note">Nenhum dado financeiro é exibido ou alterado nesta etapa. / この段階では財務データの表示や変更は行いません。</p></div></div>
+<div class="panel"><h2>年間報告書 / Relatório anual</h2><div class="formgrid"><label>教会 / Localidade<input id="c17Unit" readonly value="確認中 / Verificando"></label><label>年度 / Ano<input id="c17Year" readonly></label></div><p id="c17ContextStatus" role="status"></p><h3>勘定科目の対応表 / Correspondência do Plano de Contas — C-17</h3><p class="small-note">月次・年次共通 / Mesma classificação para os relatórios mensal e anual. Os códigos seguem a planilha oficial consultada; a vinculação ao cadastro ativo ainda não foi validada.</p><div class="tablewrap"><table><thead><tr><th>番号 / Ordem</th><th>コード / Código</th><th>日本語 / Rubrica</th><th>Conta oficial SIGA</th><th>状態 / Situação</th></tr></thead><tbody id="c17AccountRows"></tbody></table></div><p class="small-note">4019: ofertas para piedade e diversos. 40110: ofertas para manutenção e investimento patrimonial. 3101: somente referência interna, conta de despesa, não vinculada a receitas. / 3101は内部参照のみ（費用勘定）です。</p><p>準備中 / A integração com os lançamentos financeiros ainda não está ativa. Nenhum valor financeiro é exibido ou alterado nesta etapa.</p></div></div>
 <div id="finance" class="module hidden">
 <div class="title"><div><h1>💰 Financeiro / 財務</h1><p>Livro Caixa, lançamentos e saldo automático / 現金出納帳・取引・自動残高</p></div><div class="finance-refresh-controls"><button class="btn secondary" type="button" onclick="document.getElementById('generalLedgerPanel').scrollIntoView({behavior:'smooth'})">Razão Geral / 総勘定元帳</button><button id="financeRefreshButton" class="btn primary" type="button" onclick="loadFinance()" aria-describedby="financeRefreshStatus">↻ Atualizar / 更新</button><span id="financeRefreshStatus" role="status" aria-live="polite"></span></div></div>
 <div id="financePrintMeta" class="finance-print-meta"></div><div class="cards" id="financeCards"><div class="card"><div class="label">Saldo atual / 現在残高</div><div class="value" id="finBalance">¥ 0</div><div class="sub">Saldo das contas financeiras / 金融口座残高</div></div><div class="card"><div class="label">Entradas do mês / 今月の入金</div><div class="value ok" id="finEntries">¥ 0</div><div class="sub">Entradas / 入金</div></div><div class="card"><div class="label">Saídas do mês / 今月の出金</div><div class="value bad" id="finExpenses">¥ 0</div><div class="sub">Despesas / 支出</div></div><div class="card"><div class="label">Resultado / 収支</div><div class="value" id="finResult">¥ 0</div><div class="sub">Entradas − saídas / 入金 − 出金</div></div></div>
@@ -696,10 +696,33 @@ function go(id,btn){if(id==='finance'&&typeof loadFinance==='function')setTimeou
  }catch(e){console.error(e);return false}
 }
 let c17ContextRequest=0;
-async function loadAnnualC17Context(){
+async const C17_ACCOUNT_MAP = Object.freeze([
+ Object.freeze({code:'4003',ja:'維持管理献金',pt:'Manutenção',official:'Coleta para manutenção',status:'Conta de receita',kind:'revenue'}),
+ Object.freeze({code:'4001',ja:'慈善活動献金',pt:'Piedade',official:'Coleta para obra da piedade',status:'Conta de receita',kind:'revenue'}),
+ Object.freeze({code:'4002',ja:'宣教旅行献金',pt:'Viagens',official:'Coleta para viagens missionárias',status:'Conta de receita',kind:'revenue'}),
+ Object.freeze({code:'4019',ja:'青年会議・慈悲事業',pt:'Reunião da Mocidade / Piedade',official:'Ofertas para obra da piedade e diversos',status:'Oferta / receita',kind:'revenue'}),
+ Object.freeze({code:'40110',ja:'維持管理・資産投資献金',pt:'Fundo Patrimonial',official:'Ofertas para manutenção e investimento patrimonial',status:'Oferta / receita',kind:'revenue'}),
+ Object.freeze({code:'4000',ja:'建設献金',pt:'Construção / Reforma',official:'Coleta para construção',status:'Conta de receita',kind:'revenue'}),
+ Object.freeze({code:'4007',ja:'特別献金',pt:'Especial',official:'Coleta especial',status:'Conta de receita',kind:'revenue'}),
+ Object.freeze({code:'3101',ja:'災害基金',pt:'Calamidade',official:'Atendimentos de emergências',status:'Referência interna — despesa',kind:'reference'}),
+ Object.freeze({code:'4005',ja:'音楽基金献金',pt:'Fundo Musical',official:'Coleta para fundo musical',status:'Conta de receita',kind:'revenue'})
+]);
+function renderC17AccountMap(){
+ const body=document.getElementById('c17AccountRows');if(!body)return;
+ body.replaceChildren();
+ C17_ACCOUNT_MAP.forEach((item,index)=>{
+  const row=document.createElement('tr');
+  [String(index+1).padStart(2,'0'),item.code,item.ja+' / '+item.pt,item.official,item.status].forEach(value=>{
+   const cell=document.createElement('td');cell.textContent=value;row.appendChild(cell);
+  });
+  body.appendChild(row);
+ });
+}
+function loadAnnualC17Context(){
  const request=++c17ContextRequest, userId=sigaSession?.user?.id;
  const unit=document.getElementById('c17Unit'),year=document.getElementById('c17Year'),status=document.getElementById('c17ContextStatus');
  if(!unit||!year||!status)return;
+ renderC17AccountMap();
  year.value=new Intl.DateTimeFormat('en',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date());
  unit.value='確認中 / Verificando';status.textContent='';
  if(!userId){unit.value='ログインが必要 / Login necessário';return;}
