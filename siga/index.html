@@ -341,12 +341,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <form id="occurrenceForm">
 <div class="occurrence-grid"><label>件名 / Assunto<input id="occSubject" required maxlength="200" placeholder="件名 / Assunto"></label><label>申請者 / Solicitante<input id="occRequester" required maxlength="120" autocomplete="name"></label></div>
 <label>依頼内容 / Descrição da ocorrência<textarea id="occDescription" required rows="4" maxlength="3000"></textarea></label>
-<div hidden><div class="occurrence-grid"><label>回答者 / Responsável pela resposta<input id="occResponder" maxlength="120"></label><label>回答日 / Data da resposta<input id="occResponseDate" type="date"></label></div>
-<label>回答 / Resposta<textarea id="occResponse" rows="4" maxlength="3000"></textarea></label>
-<div class="occurrence-grid">
-<fieldset><legend>申請者の署名・印鑑 / Assinatura e inkan do solicitante</legend><label>署名 / Assinatura<canvas id="occRequesterSign" width="400" height="110"></canvas></label><label>印鑑 / Inkan<canvas id="occRequesterSeal" width="180" height="110"></canvas></label><button type="button" class="btn secondary" onclick="clearOccurrenceMarks('Requester')">消去 / Limpar</button></fieldset>
-<fieldset><legend>回答者の署名・印鑑 / Assinatura e inkan de quem respondeu</legend><label>署名 / Assinatura<canvas id="occResponderSign" width="400" height="110"></canvas></label><label>印鑑 / Inkan<canvas id="occResponderSeal" width="180" height="110"></canvas></label><button type="button" class="btn secondary" onclick="clearOccurrenceMarks('Responder')">消去 / Limpar</button></fieldset>
-</div></div><div class="actions"><button class="btn primary" type="submit">送信 / Enviar</button><button class="btn secondary" type="reset">入力を消去 / Limpar formulário</button></div>
+<div class="occurrence-grid"><fieldset><legend>申請者の署名・印鑑 / Assinatura e inkan do solicitante</legend><label>署名 / Assinatura<canvas id="occRequesterSign" width="400" height="110"></canvas></label><label>印鑑 / Inkan<canvas id="occRequesterSeal" width="180" height="110"></canvas></label><button type="button" class="btn secondary" onclick="clearOccurrenceMarks('Requester')">消去 / Limpar</button></fieldset></div><div class="actions"><button class="btn primary" type="submit">送信 / Enviar</button><button class="btn secondary" type="reset">入力を消去 / Limpar formulário</button></div>
 <p class="small-note" role="status">署名・印鑑は手書き画像です。本人確認はログイン情報に基づきます。 / Assinaturas e inkan são imagens manuscritas; a identidade é vinculada ao login.</p>
 </form><hr><h2>履歴・回答 / Histórico e respostas</h2><button type="button" class="btn secondary" id="occRefresh">更新 / Atualizar</button><div id="occList"></div></section></div>
 <style>
