@@ -393,7 +393,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="grid2">
   <div class="panel"><h2>Novo lançamento / 新規取引</h2><form id="financeForm" onsubmit="saveFinance(event)">
     <div class="formgrid">
-      <label>Unidade / 拠点<select id="fUnit" required></select></label>
+      <label>拠点 / Unidade<select id="fUnit" required></select></label>
       <label>Conta financeira / 金融口座<select id="fAccount" required></select></label>
       <label id="fChartField">Conta do Plano / 勘定科目<select id="fChart" required></select></label>
       <label>Tipo / 種類<select id="fType" required><option value="entry">Entrada / 入金</option><option value="expense">Saída / 支出</option><option value="transfer">Transferência / 振替</option></select></label>
@@ -414,7 +414,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
   <p class="small-note">Movimentações de entrada e saída ligadas a uma conta do Plano. Transferências internas podem ser consultadas no Livro Caixa. Como os lançamentos atuais não registram partidas de débito e crédito em pares, este relatório organiza as movimentações por conta e não calcula saldo contábil. / 勘定科目に紐付いた入金・出金を表示します。口座間振替は現金出納帳で確認してください。現在は借方・貸方の複式仕訳を記録していないため、このレポートは科目別の取引を表示し、会計残高は計算しません。</p>
   <div class="toolbar" id="generalLedgerToolbar" style="flex-wrap:wrap;margin-top:12px">
     <select id="ledgerChartFilter" aria-label="Filtrar por conta contábil / 勘定科目で絞り込む" onchange="renderGeneralLedger()"><option value="">Todas as contas / すべての勘定科目</option></select>
-    <select id="ledgerUnitFilter" aria-label="Filtrar por unidade / 拠点で絞り込む" onchange="renderGeneralLedger()"><option value="">Todas as unidades / 全拠点</option></select>
+    <select id="ledgerUnitFilter" aria-label="Filtrar por unidade / 拠点で絞り込む" onchange="renderGeneralLedger()"><option value="">全拠点 / Todas as unidades</option></select>
     <label class="small-note">De / 開始日<input id="ledgerFrom" type="date" onchange="renderGeneralLedger()"></label>
     <label class="small-note">Até / 終了日<input id="ledgerTo" type="date" onchange="renderGeneralLedger()"></label>
     <input id="ledgerSearch" type="search" placeholder="Pesquisar conta ou descrição / 科目・摘要を検索..." oninput="renderGeneralLedger()">
@@ -432,7 +432,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
   <h2>Balancete gerencial por localidade / 拠点別収支集計</h2>
   <p class="small-note">Resumo das entradas e saídas do período por conta oficial e localidade. A diferença é entradas menos saídas e não inclui saldos iniciais. Lançamentos cadastrados como transferência são excluídos. Como o sistema ainda não registra débitos e créditos em partidas dobradas, este é um resumo gerencial, não um balancete contábil completo. / 公式勘定科目と拠点ごとの期間中の入出金の集計です。差額は入金から出金を差し引いた金額で、初期残高は含みません。振替として登録された取引は除外します。現在は複式仕訳を記録していないため、正式な試算表ではなく、管理用の集計です。</p>
   <div class="toolbar" style="flex-wrap:wrap;margin-top:12px">
-    <select id="trialBalanceUnit" aria-label="Filtrar por localidade / 拠点で絞り込む" onchange="renderTrialBalance()"><option value="">Todas as localidades / すべての拠点</option></select>
+    <select id="trialBalanceUnit" aria-label="Filtrar por localidade / 拠点で絞り込む" onchange="renderTrialBalance()"><option value="">すべての教会 / Todas as localidades</option></select>
     <label class="small-note">De / 開始日<input id="trialBalanceFrom" type="date" onchange="renderTrialBalance()"></label>
     <label class="small-note">Até / 終了日<input id="trialBalanceTo" type="date" onchange="renderTrialBalance()"></label>
     <button class="btn secondary" type="button" onclick="exportTrialBalanceCsv()">Exportar CSV / CSV出力</button>
@@ -452,7 +452,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
 <div class="panel">
   <h2>Contas bancárias / 銀行口座</h2>
   <p class="small-note">Relação das contas bancárias cadastradas, com unidade, banco, agência e número da conta.</p>
-  <div class="toolbar" style="margin-top:12px"><select id="bankUnitFilter" onchange="loadBankAccounts()"><option value="">Todas as unidades / 全拠点</option></select></div>
+  <div class="toolbar" style="margin-top:12px"><select id="bankUnitFilter" onchange="loadBankAccounts()"><option value="">全拠点 / Todas as unidades</option></select></div>
   <div id="bankAccountsMsg" class="small-note" style="margin:8px 0"></div>
   <div class="tablewrap"><table><thead><tr><th>Código</th><th>Unidade / 拠点</th><th>Banco / 銀行</th><th>Agência / 支店</th><th>Conta / 口座</th><th>Moeda</th><th>Status</th></tr></thead><tbody id="bankAccountsTable"><tr><td colspan="7">Carregando / 読み込み中...</td></tr></tbody></table></div>
 </div>
@@ -461,7 +461,7 @@ main{margin-left:245px;padding-top:70px;min-height:100vh}
   <h2>Saldo inicial / 初期残高 — Caixa e bancos / 現金・銀行</h2>
   <p class="small-note">Defina o saldo de partida de cada conta. Esse valor compõe o saldo exibido e não cria uma movimentação. Faça a configuração antes de registrar novos movimentos; alterar depois ajusta o saldo calculado.</p>
   <div class="toolbar" style="margin-top:12px">
-    <select id="openingBalanceUnitFilter" aria-label="Filtrar saldos iniciais por unidade / 拠点で絞り込む" onchange="loadOpeningBalances()"><option value="">Todas as unidades / 全拠点</option></select>
+    <select id="openingBalanceUnitFilter" aria-label="Filtrar saldos iniciais por unidade / 拠点で絞り込む" onchange="loadOpeningBalances()"><option value="">全拠点 / Todas as unidades</option></select>
     <button type="button" class="btn secondary" onclick="loadOpeningBalances()">↻ Atualizar / 更新</button>
   </div>
   <p id="openingBalancesMsg" class="small-note" role="status" aria-live="polite"></p>
@@ -1270,18 +1270,18 @@ async function loadFinance(){
       units.sort((a,b)=>(a.unit_type==='Localidade/Igreja'?0:1)-(b.unit_type==='Localidade/Igreja'?0:1)||unitOrder(a,b));
       financeUnitsForLedger=units;
       financeLocalitiesForTrialBalance=units.filter(x=>x.unit_type==='Localidade/Igreja');
-      u.replaceChildren(new Option('Selecione / 選択',''));
+      u.replaceChildren(new Option('選択 / Selecione',''));
       const localityGroup=document.createElement('optgroup'),sectorGroup=document.createElement('optgroup');
-      localityGroup.label='Localidades / 教会';sectorGroup.label='Administração e departamentos / 管理・部門';
+      localityGroup.label='教会 / Localidades';sectorGroup.label='管理・部門 / Administração e departamentos';
       for(const x of units){
-        const option=new Option([x.code,x.name].filter(Boolean).join(' — ')+(x.japanese_name?' / '+x.japanese_name:''),x.id);
+        const option=new Option([x.code,formatFinanceUnitName(x)].filter(Boolean).join(' — '),x.id);
         (x.unit_type==='Localidade/Igreja'?localityGroup:sectorGroup).append(option);
       }
       if(localityGroup.children.length)u.append(localityGroup);
       if(sectorGroup.children.length)u.append(sectorGroup);
       let unitHint=document.getElementById('financeUnitCount');
       if(!unitHint){unitHint=document.createElement('small');unitHint.id='financeUnitCount';unitHint.className='small-note';u.insertAdjacentElement('afterend',unitHint);}
-      unitHint.textContent=localityGroup.children.length+' localidades ativas / 登録教会 '+localityGroup.children.length+' ・ '+sectorGroup.children.length+' setores / 管理・部門';
+      unitHint.textContent='登録教会 / Localidades ativas: '+localityGroup.children.length+' ・ 管理・部門 / Setores: '+sectorGroup.children.length;
       if(units.some(x=>String(x.id)===selectedUnit))u.value=selectedUnit;
     }
     const chartResponse=chartResult.status==='fulfilled'?chartResult.value:null;
@@ -1644,6 +1644,7 @@ async function renderFinance(forceRefresh=false){
 }
 
 
+function formatFinanceUnitName(unit){return [unit.japanese_name,unit.name].filter(Boolean).join(' / ');}
 function populateGeneralLedgerFilters(){
   const accountSelect=document.getElementById('ledgerChartFilter');
   const unitSelect=document.getElementById('ledgerUnitFilter');
@@ -1654,7 +1655,7 @@ function populateGeneralLedgerFilters(){
   }
   if(unitSelect){
     const current=unitSelect.value;
-    unitSelect.innerHTML='<option value="">Todas as unidades / 全拠点</option>'+financeUnitsForLedger.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.code||'')+' — '+esc(x.name||'')+(x.japanese_name?' / '+esc(x.japanese_name):'')+'</option>').join('');
+    unitSelect.innerHTML='<option value="">全拠点 / Todas as unidades</option>'+financeUnitsForLedger.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.code||'')+' — '+esc(formatFinanceUnitName(x))+'</option>').join('');
     if(Array.from(unitSelect.options).some(o=>o.value===current))unitSelect.value=current;
   }
 }
@@ -1662,7 +1663,7 @@ function populateTrialBalanceFilters(){
   const select=document.getElementById('trialBalanceUnit');
   if(!select)return;
   const current=select.value;
-  select.innerHTML='<option value="">Todas as localidades / すべての拠点</option>'+financeLocalitiesForTrialBalance.map(unit=>'<option value="'+esc(unit.id)+'">'+esc(unit.code||'')+' — '+esc(unit.name||'')+(unit.japanese_name?' / '+esc(unit.japanese_name):'')+'</option>').join('');
+  select.innerHTML='<option value="">すべての教会 / Todas as localidades</option>'+financeLocalitiesForTrialBalance.map(unit=>'<option value="'+esc(unit.id)+'">'+esc(unit.code||'')+' — '+esc(formatFinanceUnitName(unit))+'</option>').join('');
   if(Array.from(select.options).some(option=>option.value===current))select.value=current;
 }
 const LEDGER_DESCRIPTION_JA={
@@ -2533,7 +2534,7 @@ function printFinance(){const meta=document.getElementById('financePrintMeta');i
       const activeUnits=units||[];
       const previousUnit=unitFilter?.value||'';
       if(unitFilter){
-        unitFilter.innerHTML='<option value="">Todas as unidades / 全拠点</option>'+activeUnits.map(unit=>'<option value="'+escapeHtml(unit.id)+'">'+escapeHtml([unit.code,unit.name||unit.japanese_name].filter(Boolean).join(' — ')||'Unidade')+'</option>').join('');
+        unitFilter.innerHTML='<option value="">全拠点 / Todas as unidades</option>'+activeUnits.map(unit=>'<option value="'+escapeHtml(unit.id)+'">'+escapeHtml([unit.code,unit.name||unit.japanese_name].filter(Boolean).join(' — ')||'Unidade')+'</option>').join('');
         if(previousUnit&&activeUnits.some(unit=>String(unit.id)===String(previousUnit)))unitFilter.value=previousUnit;
       }
       const unitMap=new Map(activeUnits.map(unit=>[String(unit.id),unit]));
