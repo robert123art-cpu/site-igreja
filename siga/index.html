@@ -1265,10 +1265,24 @@ async function loadFinance(){
       const units=dedupeSigaUnits(unitResponse?.data||[]).filter(x =>
         x.unit_type!=='Localidade/Igreja' || officialLocalities.has(String(x.name||'').trim().toUpperCase())
       );
+      // Localidades primeiro, em ordem do código oficial; setores separados no seletor.
+      const unitOrder=(a,b)=>String(a.code||'').localeCompare(String(b.code||''),'pt-BR',{numeric:true})||String(a.name||'').localeCompare(String(b.name||''),'pt-BR');
+      units.sort((a,b)=>(a.unit_type==='Localidade/Igreja'?0:1)-(b.unit_type==='Localidade/Igreja'?0:1)||unitOrder(a,b));
       financeUnitsForLedger=units;
       financeLocalitiesForTrialBalance=units.filter(x=>x.unit_type==='Localidade/Igreja');
-      u.innerHTML='<option value="">Selecione / 選択</option>'+(units||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.code||'')+' — '+esc(x.name||'')+(x.japanese_name?' / '+esc(x.japanese_name):'')+'</option>').join('');
-      if((units||[]).some(x=>String(x.id)===selectedUnit))u.value=selectedUnit;
+      u.replaceChildren(new Option('Selecione / 選択',''));
+      const localityGroup=document.createElement('optgroup'),sectorGroup=document.createElement('optgroup');
+      localityGroup.label='Localidades / 教会';sectorGroup.label='Administração e departamentos / 管理・部門';
+      for(const x of units){
+        const option=new Option([x.code,x.name].filter(Boolean).join(' — ')+(x.japanese_name?' / '+x.japanese_name:''),x.id);
+        (x.unit_type==='Localidade/Igreja'?localityGroup:sectorGroup).append(option);
+      }
+      if(localityGroup.children.length)u.append(localityGroup);
+      if(sectorGroup.children.length)u.append(sectorGroup);
+      let unitHint=document.getElementById('financeUnitCount');
+      if(!unitHint){unitHint=document.createElement('small');unitHint.id='financeUnitCount';unitHint.className='small-note';u.insertAdjacentElement('afterend',unitHint);}
+      unitHint.textContent=localityGroup.children.length+' localidades ativas / 登録教会 '+localityGroup.children.length+' ・ '+sectorGroup.children.length+' setores / 管理・部門';
+      if(units.some(x=>String(x.id)===selectedUnit))u.value=selectedUnit;
     }
     const chartResponse=chartResult.status==='fulfilled'?chartResult.value:null;
     const chartsError=chartResult.status==='rejected'?chartResult.reason:chartResponse?.error;
