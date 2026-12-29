@@ -735,7 +735,7 @@ async function openBRCalendarFromMenu(btn){
   return go('brCalendar',btn);
  }catch(error){console.error('Falha ao abrir calendário:',error);alert('Não foi possível abrir o calendário. Saia do SIGA, entre novamente e tente outra vez.');return false;}
 }
-function openTravelModule(tab){if(!sigaSession){openLogin('Entre no SIGA para acessar as despesas de viagem.');return false;}if(!isSigaAdmin()){alert('O acesso a este departamento ainda não foi liberado para sua conta.');return false;}const frame=document.getElementById('travelFrame');const url='../despesas-viagem.html?v=travelcolors20261229&embed=siga&tab='+encodeURIComponent(tab||'summary');if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);return go('travelExpenses');}
+function openTravelModule(tab){if(!sigaSession){openLogin('Entre no SIGA para acessar as despesas de viagem.');return false;}if(!isSigaAdmin()){alert('O acesso a este departamento ainda não foi liberado para sua conta.');return false;}const frame=document.getElementById('travelFrame');const url='../despesas-viagem.html?v=travelinkan20261229&embed=siga&tab='+encodeURIComponent(tab||'summary');if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);return go('travelExpenses');}
 function go(id,btn){if(id==='c17Daily')setTimeout(loadC17DailyAccess,0);if(id==='finance'&&typeof loadFinance==='function')setTimeout(loadFinance,0);
  try{
   const admin=isSigaAdmin();
