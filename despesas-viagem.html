@@ -95,6 +95,17 @@ header{background:linear-gradient(120deg,#4b91b8,#285d7a)}
 </div>
 <header><div id="travelReturn" class="actions no-print" style="margin:0 0 14px"><a class="btn outline" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:white;color:#285d7a" href="siga/index.html">← Voltar ao SIGA / SIGAへ戻る</a></div><div class="brand">宗教法人日本 クリスチャンコングレゲーション</div><div class="headrow"><div><h1>Controle de Despesas de Viagem</h1><div class="sub">出張旅費管理 · Registro bilíngue · Moeda: iene japonês (¥ JPY)</div></div><span class="pill" style="background:#ffffff20;color:white">Aplicativo independente</span><button id="travelAdminButton" type="button" class="btn outline hidden" onclick="openTravelAdmin()">Administração / 管理</button></div></header>
 <main>
+<style>
+/* Destaque visual independente para cada aba */
+.tabs .tab{border-width:2px!important;transition:background-color .18s,box-shadow .18s,transform .18s}
+.tabs .tab[data-tab="form"]{background:#cbe8fa!important;border-color:#75b9e4!important;color:#174c70!important}
+.tabs .tab[data-tab="receipts"]{background:#ffe2ad!important;border-color:#e8ae48!important;color:#704500!important}
+.tabs .tab[data-tab="summary"]{background:#ccebd5!important;border-color:#73bd88!important;color:#205b32!important}
+.tabs .tab[data-tab="form"].active{background:#83c5ed!important;border-color:#318cc5!important;color:#103b57!important;box-shadow:0 3px 0 #318cc5}
+.tabs .tab[data-tab="receipts"].active{background:#f6bf58!important;border-color:#bb8121!important;color:#573300!important;box-shadow:0 3px 0 #bb8121}
+.tabs .tab[data-tab="summary"].active{background:#86ce9b!important;border-color:#388b50!important;color:#143f20!important;box-shadow:0 3px 0 #388b50}
+.tabs .tab:hover{transform:translateY(-1px)}
+</style>
 <nav class="tabs no-print">
 <button class="tab active" data-tab="form">Lançamento / 入力</button><button class="tab" data-tab="receipts">Recibos / 領収書</button><button class="tab" data-tab="summary">Resumo / 集計</button>
 </nav>
