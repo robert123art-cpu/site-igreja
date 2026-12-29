@@ -3017,14 +3017,14 @@ function auditRenderCalendar(){
  p.replaceChildren();
  const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px';
  const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','前月');prev.onclick=()=>auditCalendarMonth(-1);
- const title=document.createElement('strong');title.textContent=st.year+'年'+(st.month+1)+'月';
+ const title=document.createElement('strong');title.textContent='年 '+st.year+'年　月 '+(st.month+1)+'月';
  const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','次月');next.onclick=()=>auditCalendarMonth(1);
  head.append(prev,title,next);p.append(head);
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center';
  ['日','月','火','水','木','金','土'].forEach(t=>{const e=document.createElement('strong');e.textContent=t;grid.append(e)});
  const first=new Date(st.year,st.month,1).getDay(),count=new Date(st.year,st.month+1,0).getDate();
  for(let i=0;i<first;i++)grid.append(document.createElement('span'));
- for(let d=1;d<=count;d++){const btn=document.createElement('button');btn.type='button';btn.textContent=d;btn.style.cssText='min-width:0;padding:8px 0;border:1px solid #cbd5e1;border-radius:5px;background:transparent;color:inherit';const value=st.year+'-'+String(st.month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');if(st.input.value===value){btn.style.background='#287da8';btn.style.color='#fff';btn.setAttribute('aria-pressed','true')}btn.onclick=()=>{st.input.value=value;st.input.dispatchEvent(new Event('change',{bubbles:true}));auditCloseCalendar()};grid.append(btn)}
+ for(let d=1;d<=count;d++){const btn=document.createElement('button');btn.type='button';btn.textContent=d+'日';btn.style.cssText='min-width:0;padding:8px 0;border:1px solid #cbd5e1;border-radius:5px;background:transparent;color:inherit';const value=st.year+'-'+String(st.month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');if(st.input.value===value){btn.style.background='#287da8';btn.style.color='#fff';btn.setAttribute('aria-pressed','true')}btn.onclick=()=>{st.input.value=value;st.input.dispatchEvent(new Event('change',{bubbles:true}));auditCloseCalendar()};grid.append(btn)}
  p.append(grid);
  const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:space-between;margin-top:8px';
  const today=document.createElement('button');today.type='button';today.textContent='今日 / Hoje';today.onclick=()=>{const n=new Date();st.year=n.getFullYear();st.month=n.getMonth();auditRenderCalendar()};
