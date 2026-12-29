@@ -387,7 +387,7 @@
           5. 承認・署名・印鑑 <span class="mx-1.5 opacity-75">/</span> VISTOS, ASSINATURA E INKAN
         </h3>
         <span class="no-print text-[11px] text-slate-200">
-          氏名を入力し、印鑑または電子署名を設定 / Preencha o nome e configure Inkan ou Assinatura
+          氏名を入力し、署名には電子印鑑も設定 / Preencha o nome; a assinatura também inclui o inkan digital
         </span>
       </div>
 
@@ -1082,6 +1082,7 @@
     let sigData = (hankoState[activeHankoKey] && hankoState[activeHankoKey].signatureData) || '';
 
     if (activeApprovalMode === 'signature') {
+      if (!name) { showToast('氏名を入力してください / Informe o nome para o inkan.'); return; }
       if (!sigHasDrawn && !sigData) {
         showToast('電子署名を描画してください / Desenhe a assinatura.');
         return;
@@ -1124,8 +1125,8 @@
 
     if (data && data.mode === 'signature' && data.signatureData) {
       el.className = 'sig-preview-box';
-      el.innerHTML = `<img src="${data.signatureData}" alt="Assinatura digital"><span class="text-[9px] font-semibold text-ccj-navy leading-none mt-0.5">${escapeHtml(data.date || '')}</span>`;
-      caption.textContent = `署名済 / Assinado${data.date ? ` (${data.date})` : ''}`;
+      el.innerHTML = `<img src="${data.signatureData}" alt="Assinatura digital"><span style="display:inline-block;border:2px solid #b91c1c;color:#b91c1c;padding:2px;border-radius:50%;font-size:10px">${escapeHtml(data.name || '印')}</span><span class="text-[9px] font-semibold text-ccj-navy leading-none mt-0.5">${escapeHtml(data.date || '')}</span>`;
+      caption.textContent = `署名・押印済 / Assinado e carimbado${data.date ? ` (${data.date})` : ''}`;
       caption.className = 'text-[11px] font-bold text-ccj-navy text-center';
     } else if (data && (data.name || data.date)) {
       el.className = 'hanko-circle stamped';
@@ -1325,7 +1326,7 @@
       if (h.mode === 'signature' && h.signatureData) {
         return `<div style="font-size:8.5pt; color:#0F2C59;">
           <div><strong>氏名:</strong> ${nameTxt || '—'}</div>
-          <img src="${h.signatureData}" height="34" style="max-height:34px; width:auto; margin-top:2px;"><br>
+          <img src="${h.signatureData}" height="34" style="max-height:34px; width:auto; margin-top:2px;"><span style="display:inline-block;border:2px solid #B91C1C;color:#B91C1C;padding:3px;border-radius:50%;">${escapeHtml(h.name || '印')}</span><br>
           <span style="font-size:7.5pt; color:#475569;">${escapeHtml(h.date || '')}</span>
         </div>`;
       }
