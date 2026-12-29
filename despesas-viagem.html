@@ -265,8 +265,10 @@ function renderRows(){
  body.querySelectorAll("[data-goto-receipt]").forEach(el=>el.onclick=()=>{showTab("receipts");document.querySelector(`[data-receipt-card="${el.dataset.gotoReceipt}"]`)?.scrollIntoView({behavior:"smooth",block:"center"})});
  updateTotals();renderReceipts();
 }
+function validInkanName(value){return /^[\p{Script=Han}\p{Script=Katakana}ー・]+$/u.test(String(value||"").trim());}
+function checkInkanName(){const el=$("inkanName");el.setCustomValidity(el.value.trim()&&!validInkanName(el.value)?"Use kanji ou katakana no inkan / 印鑑は漢字またはカタカナで入力してください":"");return el.reportValidity();}
 function renderInkan(){
- const label=inkanName.trim();
+ const label=validInkanName(inkanName)?inkanName.trim():"";
  $("inkanPreview").textContent=label||"印";
  $("inkanPreview").title=label?("Inkan digital: "+label):"Inkan digital";
 }
@@ -337,6 +339,7 @@ function collect(){const data={};fields.forEach(k=>data[k]=k==="departure"||k===
 function fill(r){currentId=r.id;$("save").textContent="Salvar correção / 修正を保存";fields.forEach(k=>$(k).value=k==="departure"||k==="returnDate"||k==="issued"?dateISO(r.data?.[k]||""):r.data?.[k]??"");$("applicantSign").value=$("name").value;expenses=(r.expenses||[]).map(e=>({...e,date:dateKanji(e.date)}));if(!expenses.length)expenses=[blankExpense()];signatureData=r.signatureData||"";inkanName=r.inkanName||"";$("inkanName").value=inkanName;if(inkanName.trim())storeTravelerInkan();else loadTravelerInkan();renderInkan();restoreSignature();renderRows();updateTotals()}
 async function saveCloud(){
  if(!travelSession){alert("Entre no SIGA antes de salvar.");return}
+ if(!checkInkanName())return;
  const r=collect();
  const reportFields={traveler_name:String(r.data?.name||""),departure_date:dateISO(r.data?.departure)||null,destination:String(r.data?.destination||""),report:r,updated_at:r.updated};
  let savedUserId=travelSession.user.id,result;
@@ -422,7 +425,7 @@ $("advance").addEventListener("blur",()=>{
  updateTotals();
 });
 $("save").addEventListener("click",saveCloud);
-$("print").addEventListener("click",()=>{try{window.print()}catch(e){alert("A impressão não está disponível neste navegador.")}});
+$("print").addEventListener("click",()=>{if(!checkInkanName())return;try{window.print()}catch(e){alert("A impressão não está disponível neste navegador.")}});
 $("new").addEventListener("click",()=>{
  if(!confirm("Começar novo relatório? Salve o atual antes, se quiser mantê-lo."))return;
  fields.forEach(k=>$(k).value=k==="issued"?dateISO(todayKanji):k==="advance"?"0":"");
