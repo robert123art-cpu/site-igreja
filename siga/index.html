@@ -3017,7 +3017,7 @@ function auditRenderCalendar(){
  p.replaceChildren();
  const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px';
  const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','前月');prev.onclick=()=>auditCalendarMonth(-1);
- const title=document.createElement('strong');title.textContent='年 '+st.year+'　月 '+(st.month+1);
+ const title=document.createElement('strong');title.textContent=auditJapaneseYear(st.year)+'　月 '+(st.month+1);
  const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','次月');next.onclick=()=>auditCalendarMonth(1);
  head.append(prev,title,next);p.append(head); const dayLabel=document.createElement('div');dayLabel.textContent='日 / Dia';dayLabel.style.cssText='font-weight:bold;margin:8px 0 4px';p.append(dayLabel);
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center';
@@ -3032,7 +3032,8 @@ function auditRenderCalendar(){
 }
 function auditCalendarMonth(delta){const st=auditCalendarState;if(!st)return;const n=new Date(st.year,st.month+delta,1);st.year=n.getFullYear();st.month=n.getMonth();auditRenderCalendar()}
 function auditCloseCalendar(){const p=document.getElementById('auditJapaneseCalendar');if(p)p.remove();auditCalendarState=null}
-function auditSyncDates(){['auditMeetingDate','auditPeriodStart','auditPeriodEnd'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const out=el.parentElement.querySelector('.audit-date-display');if(!out)return;const [y,m,d]=(el.value||'').split('-');out.textContent=y?'年 '+y+'　月 '+Number(m)+'　日 '+Number(d):'年 ____　月 __　日 __';})}
+function auditJapaneseYear(y){const n=Number(y);if(n>=2019)return '令和'+(n-2018)+'年';if(n>=1989)return '平成'+(n-1988)+'年';if(n>=1926)return '昭和'+(n-1925)+'年';return y+'年'}
+function auditSyncDates(){['auditMeetingDate','auditPeriodStart','auditPeriodEnd'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const out=el.parentElement.querySelector('.audit-date-display');if(!out)return;const [y,m,d]=(el.value||'').split('-');out.textContent=y?auditJapaneseYear(y)+'　月 '+Number(m)+'　日 '+Number(d):'年 ____　月 __　日 __';})}
 function auditUpdatePeriod(){const f=document.getElementById('auditForm'),y=f.elements.year.value;if(!/^\d{4}$/.test(y))return;f.elements.periodStart.value=y+'-01-01';f.elements.periodEnd.value=y+'-12-31';auditValidatePeriod();auditSyncDates()}
 function auditValidatePeriod(){auditSyncDates();const f=document.getElementById('auditForm'),a=f.elements.periodStart,b=f.elements.periodEnd;b.setCustomValidity(a.value&&b.value&&a.value>b.value?'A data final deve ser posterior ou igual à data inicial. / 終了日は開始日以降にしてください。':'')}
 function auditPeriodText(v){const fmt=x=>{const [y,m,d]=String(x||'').split('-');return y?d+'/'+m+'/'+y:''};return fmt(v.periodStart)+' — '+fmt(v.periodEnd)}
