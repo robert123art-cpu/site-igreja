@@ -465,10 +465,43 @@ function setTravelAdminControls(isAdmin){
  if(button)button.classList.toggle("hidden",!isAdmin);
  if(!isAdmin){const overlay=$("travelAdminOverlay");if(overlay)overlay.style.display="none";}
 }
-function openTravelAdmin(){
+async function openTravelAdmin(){
  if(!TRAVEL_ADMIN_IDS.has(travelSession?.user?.id))return;
- $("travelAdminOverlay").style.display="flex";
- loadTravelOnboarding();
+ const btn=$("travelAdminButton");btn.disabled=true;
+ try{
+  const {data,error}=await travelClient.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;
+  if(data.currentLevel!=="aal2"){await showTravelMfa();return}
+  $("travelAdminOverlay").style.display="flex";await loadTravelOnboarding();
+ }catch(error){alert("Verificação de segurança indisponível. Atualize a página e tente novamente.")}
+ finally{btn.disabled=false}
+}
+async function showTravelMfa(){
+ let dialog=$("travelMfaDialog");
+ if(!dialog){
+  dialog=document.createElement("dialog");dialog.id="travelMfaDialog";
+  dialog.style.cssText="max-width:420px;width:90%;border:1px solid #b8d7e8;border-radius:16px;padding:24px;z-index:10001";
+  dialog.innerHTML='<h2>Verificação em duas etapas / 二段階認証</h2><p id="travelMfaInfo"></p><div id="travelMfaQR"></div><label>Código de 6 dígitos / 6桁コード<input id="travelMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><p id="travelMfaError" role="alert"></p><button id="travelMfaVerify" type="button">Confirmar / 確認</button> <button id="travelMfaCancel" type="button">Cancelar / キャンセル</button>';
+  document.body.appendChild(dialog);$("travelMfaCancel").onclick=()=>dialog.close();
+ }
+ $("travelMfaError").textContent="";$("travelMfaCode").value="";
+ const {data,error}=await travelClient.auth.mfa.listFactors();if(error)throw error;
+ let factor=data.totp.find(f=>f.status==="verified");$("travelMfaQR").replaceChildren();
+ if(!factor){
+  for(const f of data.totp.filter(f=>f.status==="unverified")){const {error:e}=await travelClient.auth.mfa.unenroll({factorId:f.id});if(e)throw e;}
+  const result=await travelClient.auth.mfa.enroll({factorType:"totp",friendlyName:"SIGA JP"});if(result.error)throw result.error;
+  factor=result.data;$("travelMfaInfo").textContent="Cadastre este QR no aplicativo autenticador do seu celular. / QRコードを認証アプリに登録してください。";
+  const img=document.createElement("img");img.src=factor.totp.qr_code;img.alt="QR de configuração";img.style.width="200px";$("travelMfaQR").appendChild(img);
+ }else{$("travelMfaInfo").textContent="Digite o código do seu aplicativo autenticador. / 認証コードを入力してください。";}
+ $("travelMfaVerify").onclick=async()=>{
+  const code=$("travelMfaCode").value.trim();
+  if(!/^[0-9]{6}$/.test(code)){ $("travelMfaError").textContent="Digite 6 dígitos.";return; }
+  $("travelMfaVerify").disabled=true;
+  try{const {error}=await travelClient.auth.mfa.challengeAndVerify({factorId:factor.id,code});if(error)throw error;
+   const session=await travelClient.auth.getSession();travelSession=session.data.session;dialog.close();await openTravelAdmin();
+  }catch(e){$("travelMfaError").textContent="Código inválido ou expirado. Tente novamente.";}
+  finally{$("travelMfaVerify").disabled=false;}
+ };
+ dialog.showModal();
 }
 function closeTravelAdmin(){$("travelAdminOverlay").style.display="none"}
 $("refreshTravelOnboarding").addEventListener("click",async()=>{
